@@ -1,0 +1,2814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HROne Studio — Billing & Subscriptions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #ffffff;
+  --fg: #0a0a0a;
+  --card: #ffffff;
+  --primary: #0a7c4e;
+  --primary-light: #e6f4ef;
+  --primary-fg: #ffffff;
+  --secondary: #f3f3f3;
+  --muted: #f6f6f6;
+  --muted-fg: #737373;
+  --border: #e5e5e5;
+  --input: #d4d4d4;
+  --destructive: #dc2626;
+  --destructive-fg: #ffffff;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --success: #16a34a;
+  --success-light: #dcfce7;
+  --radius: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+}
+
+body {
+  font-family: 'Geist', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  font-size: 14px;
+  line-height: 1.5;
+  flex-direction: row;
+}
+
+/* ─── Sidebar ─────────────────────────────── */
+#sidebar {
+  width: 220px;
+  min-width: 220px;
+  height: 100vh;
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  transition: width .2s ease, min-width .2s ease;
+  overflow: hidden;
+  z-index: 20;
+}
+#sidebar { width: 52px; min-width: 52px; }
+#sidebar .lbl,
+#sidebar .section-title { display: none; }
+#sidebar .logo-text { display: none; }
+#sidebar .subnav { display: none; }
+
+/* ─── Secondary Sidebar (Settings) ────────── */
+#secondary-sidebar {
+  width: 0;
+  height: 100vh;
+  background: var(--muted);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: width .28s cubic-bezier(.4,0,.2,1);
+  overflow: hidden;
+  overflow-y: auto;
+  z-index: 19;
+}
+#secondary-sidebar.open {
+  width: 240px;
+  overflow: visible;
+  overflow-y: auto;
+}
+.secondary-nav-title {
+  font-size: 12px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--muted-fg);
+  padding: 16px 14px 8px; margin-top: 0;
+}
+.secondary-nav-title:first-child { margin-top: 0; }
+.secondary-nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px; cursor: pointer;
+  color: var(--fg); text-decoration: none; font-size: 13px;
+  transition: background .12s; white-space: nowrap;
+}
+.secondary-nav-item:hover { background: var(--card); }
+.secondary-nav-item.active { background: var(--card); color: var(--primary); font-weight: 500; border-left: 3px solid var(--primary); padding-left: 11px; }
+
+.sidebar-logo {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 14px; font-weight: 700; font-size: 15px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap; flex-shrink: 0;
+  text-decoration: none; color: var(--fg);
+}
+.logo-icon {
+  width: 26px; height: 26px; background: var(--primary);
+  border-radius: var(--radius); display: flex; align-items: center;
+  justify-content: center; color: #fff; font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 6px 0; }
+.section-title {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--muted-fg); padding: 10px 14px 4px; font-weight: 600;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 14px; cursor: pointer;
+  color: var(--fg); text-decoration: none; font-size: 13px;
+  transition: background .12s; white-space: nowrap;
+}
+.nav-item:hover { background: var(--muted); }
+.nav-item.active { background: var(--primary-light); color: var(--primary); font-weight: 500; }
+.nav-icon { width: 16px; text-align: center; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto; background: var(--primary); color: #fff;
+  font-size: 10px; font-weight: 700; border-radius: 999px;
+  min-width: 18px; height: 18px; display: flex; align-items: center;
+  justify-content: center; padding: 0 5px;
+}
+.subnav { padding-left: 28px; }
+.subnav .nav-item { font-size: 12.5px; padding: 5px 14px; }
+
+.sidebar-footer {
+  border-top: 1px solid var(--border);
+  padding: 8px;
+  margin-top: auto;
+}
+.sidebar-footer .nav-item {
+  padding: 10px 14px;
+}
+.toggle-btn {
+  border: none; background: none; cursor: pointer; padding: 8px;
+  border-radius: var(--radius); color: var(--muted-fg);
+  display: flex; align-items: center; gap: 8px; font-size: 12px;
+  font-family: inherit; width: 100%;
+}
+.toggle-btn:hover { background: var(--muted); color: var(--fg); }
+
+/* ─── Main ────────────────────────────────── */
+#main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.topbar {
+  padding: 0 20px;
+  height: 48px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+}
+.breadcrumb { font-size: 13px; color: var(--muted-fg); display: flex; align-items: center; gap: 6px; }
+.breadcrumb .current { color: var(--fg); font-weight: 500; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+
+.content-area { flex: 1; overflow-y: auto; padding: 20px 24px; }
+
+/* ─── Buttons ─────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: var(--radius); font-size: 13px;
+  font-weight: 500; border: 1px solid transparent; cursor: pointer;
+  font-family: inherit; transition: background .12s, opacity .12s; white-space: nowrap;
+  line-height: 1;
+}
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { opacity: .88; }
+.btn-secondary { background: var(--secondary); color: var(--fg); border-color: var(--border); }
+.btn-secondary:hover:not(:disabled) { background: var(--border); }
+.btn-outline { background: var(--card); color: var(--fg); border-color: var(--border); }
+.btn-outline:hover:not(:disabled) { background: var(--muted); }
+.btn-destructive { background: var(--destructive); color: #fff; }
+.btn-destructive:hover:not(:disabled) { opacity: .88; }
+.btn-ghost { background: transparent; color: var(--fg); }
+.btn-ghost:hover:not(:disabled) { background: var(--muted); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-xs { padding: 3px 8px; font-size: 11px; }
+.btn-icon { padding: 7px; }
+.btn-loading { opacity: .7; cursor: wait; }
+
+/* ─── Tabs ────────────────────────────────── */
+.tab-bar {
+  display: flex; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+}
+.tab-btn {
+  padding: 8px 16px; font-size: 13px; font-weight: 500;
+  border: none; background: none; cursor: pointer;
+  color: var(--muted-fg); position: relative; font-family: inherit;
+  transition: color .12s;
+}
+.tab-btn:hover { color: var(--fg); }
+.tab-btn.active { color: var(--primary); }
+.tab-btn.active::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: var(--primary);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.detail-tab-panel { display: none; }
+.detail-tab-panel.active { display: block; }
+.assign-tab-panel { display: none; }
+.assign-tab-panel.active { display: block; }
+
+/* ─── Organization user item ──────────────────── */
+.org-user-item {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+  border: none; background: none; cursor: pointer; width: 100%;
+  border-bottom: 1px solid var(--border); transition: background .12s;
+  text-align: left; font-family: inherit;
+}
+.org-user-item:last-child { border-bottom: none; }
+.org-user-item:hover:not(:disabled) { background: var(--muted); }
+.org-user-item:disabled { opacity: 0.5; cursor: not-allowed; }
+.org-user-item.selected { background: color-mix(in srgb, var(--primary) 8%, transparent); border-left: 3px solid var(--primary); padding-left: 9px; }
+
+/* ─── Cards ───────────────────────────────── */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px;
+}
+.card-sm { padding: 12px; }
+
+/* ─── Table ───────────────────────────────── */
+.table-wrap { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted-fg); padding: 8px 12px;
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.data-table td {
+  padding: 10px 12px; border-bottom: 1px solid var(--border);
+  font-size: 13px; vertical-align: middle;
+}
+.data-table tbody tr:hover td { background: var(--muted); }
+.data-table tbody tr:last-child td { border-bottom: none; }
+
+/* ─── Badges ──────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+}
+.badge-green { background: var(--success-light); color: var(--success); }
+.badge-red { background: #fee2e2; color: var(--destructive); }
+.badge-amber { background: var(--warning-light); color: var(--warning); }
+.badge-muted { background: var(--muted); color: var(--muted-fg); }
+.badge-primary { background: var(--primary-light); color: var(--primary); }
+.badge-outline { background: transparent; border: 1px solid var(--border); color: var(--muted-fg); }
+
+/* ─── Progress ────────────────────────────── */
+.progress-track {
+  height: 6px; background: var(--secondary); border-radius: 999px; overflow: hidden; flex: 1; min-width: 80px;
+}
+.progress-fill {
+  height: 100%; border-radius: 999px; transition: width .4s ease;
+}
+.progress-green { background: var(--success); }
+.progress-amber { background: var(--warning); }
+.progress-red { background: var(--destructive); }
+.progress-primary { background: var(--primary); }
+
+/* ─── Stat cards ──────────────────────────── */
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.stat-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.stat-label { font-size: 11.5px; color: var(--muted-fg); font-weight: 500; margin-bottom: 4px; }
+.stat-value { font-size: 22px; font-weight: 700; line-height: 1; }
+.stat-sub { font-size: 11.5px; color: var(--muted-fg); margin-top: 4px; }
+
+/* ─── Overlay / Modal ─────────────────────── */
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 100;
+  opacity: 0; pointer-events: none; transition: opacity .2s ease;
+}
+.overlay.open { opacity: 1; pointer-events: auto; }
+
+.modal {
+  position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(.97);
+  background: var(--card); border-radius: 10px; z-index: 110;
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,.18);
+  opacity: 0; pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+  width: 90vw;
+}
+.modal.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+.modal-sm { max-width: 400px; }
+.modal-md { max-width: 540px; }
+.modal-lg { max-width: 860px; }
+.modal-xl { max-width: 1020px; }
+
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: var(--card); z-index: 1;
+}
+.modal-header h3 { font-size: 15px; font-weight: 600; }
+.modal-body { padding: 20px; }
+.modal-footer {
+  padding: 12px 20px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+  position: sticky; bottom: 0; background: var(--card);
+}
+.close-btn {
+  width: 28px; height: 28px; border-radius: var(--radius); border: none;
+  background: none; cursor: pointer; display: flex; align-items: center;
+  justify-content: center; color: var(--muted-fg); font-size: 17px;
+}
+.close-btn:hover { background: var(--muted); color: var(--fg); }
+
+/* ─── Slide Panel ─────────────────────────── */
+.slide-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 460px; max-width: 92vw;
+  background: var(--card); z-index: 110; transform: translateX(100%);
+  transition: transform .28s cubic-bezier(.4,0,.2,1);
+  display: flex; flex-direction: column;
+  box-shadow: -4px 0 32px rgba(0,0,0,.1);
+}
+.slide-panel.open { transform: translateX(0); }
+.panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  font-weight: 600; font-size: 14px; flex-shrink: 0;
+}
+.panel-body { flex: 1; overflow-y: auto; padding: 18px; }
+.panel-section { margin-bottom: 22px; }
+.panel-section-title {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .06em; color: var(--muted-fg); margin-bottom: 10px;
+}
+.panel-footer {
+  padding: 12px 18px; border-top: 1px solid var(--border);
+  display: flex; gap: 8px; flex-shrink: 0;
+}
+
+/* ─── Plan Cards ──────────────────────────── */
+.plan-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; }
+.plan-card {
+  border: 2px solid var(--border); border-radius: 8px;
+  padding: 14px 10px; text-align: center; cursor: pointer;
+  transition: border-color .15s, box-shadow .15s; position: relative;
+}
+.plan-card:hover { border-color: color-mix(in srgb, var(--primary) 50%, transparent); }
+.plan-card.selected { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent); }
+.plan-card.current-plan { border-color: var(--primary); background: var(--primary-light); cursor: default; }
+.plan-card.enterprise-card { background: #0f0f0f; border-color: #333; color: #fff; }
+.plan-badge {
+  position: absolute; top: -1px; left: 50%; transform: translateX(-50%);
+  background: var(--primary); color: #fff; font-size: 9.5px; font-weight: 700;
+  padding: 2px 8px; border-radius: 0 0 6px 6px; white-space: nowrap;
+}
+.plan-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.plan-price { font-size: 11px; color: var(--muted-fg); margin-bottom: 8px; }
+.plan-quota { font-size: 11px; text-align: left; color: var(--muted-fg); line-height: 1.7; }
+.plan-quota li { list-style: none; display: flex; align-items: center; gap: 4px; }
+.plan-quota li::before { content: '·'; color: var(--primary); font-weight: 700; }
+
+/* ─── Usage Bars ──────────────────────────── */
+.usage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.usage-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px;
+}
+.usage-card.warning { border-color: var(--warning); }
+.usage-card.critical { border-color: var(--destructive); }
+.usage-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.usage-label { font-size: 13px; font-weight: 600; }
+.usage-pct { font-size: 13px; font-weight: 700; }
+.usage-pct.warning { color: var(--warning); }
+.usage-pct.critical { color: var(--destructive); }
+.usage-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.usage-detail { font-size: 11.5px; color: var(--muted-fg); }
+.usage-source { font-size: 11px; color: var(--muted-fg); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+
+/* ─── Cart Drawer ─────────────────────────── */
+.cart-item {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 12px; margin-bottom: 10px; position: relative;
+}
+.cart-item-app { font-size: 11px; font-weight: 600; color: var(--muted-fg); margin-bottom: 4px; }
+.cart-item-desc { font-size: 13px; font-weight: 500; }
+.cart-item-price { font-size: 12px; color: var(--muted-fg); margin-top: 2px; }
+.cart-remove {
+  position: absolute; top: 10px; right: 10px;
+  border: none; background: none; cursor: pointer;
+  color: var(--muted-fg); font-size: 15px; padding: 2px;
+}
+.cart-remove:hover { color: var(--destructive); }
+
+/* ─── Seat Stepper ────────────────────────── */
+.seat-stepper { display: flex; align-items: center; gap: 0; }
+.stepper-btn {
+  width: 30px; height: 30px; border: 1px solid var(--border); background: var(--card);
+  cursor: pointer; font-size: 16px; font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--fg); transition: background .12s;
+}
+.stepper-btn:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.stepper-btn:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+.stepper-btn:hover:not(:disabled) { background: var(--muted); }
+.stepper-btn:disabled { opacity: .4; cursor: not-allowed; }
+.stepper-val {
+  width: 44px; height: 30px; border: 1px solid var(--border); border-left: none; border-right: none;
+  text-align: center; font-size: 13px; font-weight: 600; font-family: inherit;
+  background: var(--card); color: var(--fg);
+}
+
+/* ─── Inline alert ────────────────────────── */
+.alert {
+  padding: 10px 14px; border-radius: var(--radius);
+  font-size: 13px; display: flex; align-items: flex-start; gap: 10px;
+  margin-bottom: 14px;
+}
+.alert-warning { background: var(--warning-light); color: #92400e; border: 1px solid #fde68a; }
+.alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.alert-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+.alert-success { background: var(--success-light); color: #14532d; border: 1px solid #86efac; }
+
+
+/* ─── Toast ───────────────────────────────── */
+#toast-stack {
+  position: fixed; bottom: 20px; right: 20px; z-index: 200;
+  display: flex; flex-direction: column-reverse; gap: 8px;
+}
+.toast {
+  display: flex; align-items: center; gap: 10px;
+  background: #18181b; color: #fff; padding: 12px 16px;
+  border-radius: 8px; font-size: 13px; font-weight: 500;
+  box-shadow: 0 4px 16px rgba(0,0,0,.2);
+  animation: slideToast .2s ease; min-width: 220px; max-width: 360px;
+}
+.toast.success { border-left: 3px solid var(--success); }
+.toast.error { border-left: 3px solid var(--destructive); }
+.toast.warning { border-left: 3px solid var(--warning); }
+.toast.info { border-left: 3px solid #3b82f6; }
+@keyframes slideToast {
+  from { transform: translateX(20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* ─── Misc ────────────────────────────────── */
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+.row { display: flex; align-items: center; gap: 8px; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.col { display: flex; flex-direction: column; gap: 4px; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.text-muted { color: var(--muted-fg); }
+.text-sm { font-size: 12px; }
+.text-xs { font-size: 11px; }
+.fw-600 { font-weight: 600; }
+.fw-700 { font-weight: 700; }
+.mb-2 { margin-bottom: 8px; }
+.mb-3 { margin-bottom: 12px; }
+.mb-4 { margin-bottom: 16px; }
+.mb-5 { margin-bottom: 20px; }
+.flex-1 { flex: 1; }
+.w-full { width: 100%; }
+.input-field {
+  width: 100%; padding: 7px 10px; border: 1px solid var(--input);
+  border-radius: var(--radius); font-size: 13px; font-family: inherit;
+  background: var(--bg); color: var(--fg); outline: none;
+  transition: border-color .15s;
+}
+.input-field:focus { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 14%, transparent); }
+.label { font-size: 12px; font-weight: 500; margin-bottom: 4px; display: block; color: var(--fg); }
+.diff-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.diff-table th { text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted-fg); padding: 6px 10px; border-bottom: 1px solid var(--border); }
+.diff-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.diff-table tr:last-child td { border-bottom: none; }
+.diff-up { color: var(--success); font-weight: 600; }
+.diff-down { color: var(--destructive); font-weight: 600; }
+.diff-ok { color: var(--muted-fg); }
+.page-title { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+.page-sub { font-size: 13px; color: var(--muted-fg); margin-bottom: 20px; }
+.section-title { font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+.dot {
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+}
+.dot-green { background: var(--success); }
+.dot-red { background: var(--destructive); }
+.dot-amber { background: var(--warning); }
+.dot-muted { background: var(--muted-fg); }
+.pending-banner {
+  background: var(--warning-light); border: 1px solid #fde68a;
+  border-radius: var(--radius); padding: 10px 14px; margin-bottom: 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-size: 13px;
+}
+.invoice-row-paid td { }
+.invoice-row-failed td { background: #fff9f9; }
+
+/* ─── Action rows (App Detail page) ──────── */
+.action-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px; cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  transition: background .12s;
+}
+.action-row:last-child { border-bottom: none; }
+.action-row:hover { background: var(--muted); }
+.action-row-icon {
+  width: 34px; height: 34px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.action-row-body { flex: 1; }
+.action-row-title { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+.action-row-sub { font-size: 12px; color: var(--muted-fg); margin-top: 1px; }
+.action-row-arrow { color: var(--muted-fg); flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside id="sidebar">
+  <a class="sidebar-logo" href="#">
+    <div class="logo-icon">H</div>
+    <span class="logo-text">HROne Studio</span>
+  </a>
+  <nav class="sidebar-nav">
+    <div class="section-title lbl">Workspace</div>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      </span>
+      <span class="lbl">Apps</span>
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </span>
+      <span class="lbl">People</span>
+    </a>
+
+    <div class="section-title lbl">Workspace</div>
+    <a class="nav-item" href="#" onclick="toggleSecondaryNav()">
+      <span class="nav-icon">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      </span>
+      <span class="lbl">Settings</span>
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="#" onclick="openProfilePanel()" style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;margin:0 auto" title="Profile">KN</a>
+  </div>
+</aside>
+
+<!-- Secondary Sidebar (Settings) -->
+<aside id="secondary-sidebar">
+  <div class="secondary-nav-title">Settings</div>
+  <a class="secondary-nav-item" href="#" onclick="showSettingsSection('overview')">
+    <span style="width:16px;text-align:center">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20v-6m0-4V4"/><circle cx="12" cy="12" r="1"/></svg>
+    </span>
+    <span>Overview</span>
+  </a>
+  <a class="secondary-nav-item" href="#" onclick="showSettingsSection('billing')">
+    <span style="width:16px;text-align:center">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+    </span>
+    <span>Billing & Subscription</span>
+  </a>
+  <a class="secondary-nav-item" href="#" onclick="showSettingsSection('users')">
+    <span style="width:16px;text-align:center">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </span>
+    <span>User Management</span>
+  </a>
+</aside>
+
+<!-- Main -->
+<div id="main">
+  <div class="topbar">
+    <div class="breadcrumb">
+      <span>Billing</span>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      <span class="current" id="topbar-section">App Licensing</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-outline btn-sm" onclick="openPaywall()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Try Paywall
+      </button>
+      <button class="btn btn-outline btn-sm btn-icon" onclick="openCart()" title="Cart" style="position:relative">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span id="cart-badge" style="position:absolute;top:-4px;right:-4px;background:var(--destructive);color:#fff;font-size:9px;font-weight:700;border-radius:999px;min-width:16px;height:16px;display:flex;align-items:center;justify-content:center;padding:0 3px;">2</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <!-- ══════════════════════════════════════ -->
+    <!-- DUMMY SECTION: Overview               -->
+    <!-- ══════════════════════════════════════ -->
+    <div id="section-overview" class="section-view">
+      <div class="page-title mb-5">Settings Overview</div>
+      <div class="card" style="max-width:600px">
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px">
+          <div style="padding:20px;border-radius:8px;background:var(--primary-light);text-align:center">
+            <div style="font-size:28px;font-weight:700;color:var(--primary)">4</div>
+            <div class="text-xs text-muted">Active Apps</div>
+          </div>
+          <div style="padding:20px;border-radius:8px;background:#eff6ff;text-align:center">
+            <div style="font-size:28px;font-weight:700;color:#1e40af">12</div>
+            <div class="text-xs text-muted">Team Members</div>
+          </div>
+          <div style="padding:20px;border-radius:8px;background:var(--success-light);text-align:center">
+            <div style="font-size:28px;font-weight:700;color:var(--success)">May 1</div>
+            <div class="text-xs text-muted">Next Billing</div>
+          </div>
+          <div style="padding:20px;border-radius:8px;background:#fef3c7;text-align:center">
+            <div style="font-size:28px;font-weight:700;color:#92400e">3</div>
+            <div class="text-xs text-muted">Pending Invites</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ -->
+    <!-- DUMMY SECTION: User Management        -->
+    <!-- ══════════════════════════════════════ -->
+    <div id="section-users" class="section-view" style="display:none">
+      <div class="page-title mb-5">User Management</div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:24px">
+          <div class="text-muted" style="text-align:center;padding:40px 20px">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.5;margin:0 auto 12px;display:block"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <div style="font-size:14px">User management coming soon</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ -->
+    <!-- DUMMY SECTION: Profile                -->
+    <!-- ══════════════════════════════════════ -->
+    <div id="section-profile" class="section-view" style="display:none">
+      <div class="page-title mb-5">Profile Settings</div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:24px">
+          <div class="text-muted" style="text-align:center;padding:40px 20px">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.5;margin:0 auto 12px;display:block"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <div style="font-size:14px">Profile settings coming soon</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ -->
+    <!-- SECTION: App Licensing (Flow 4) - BILLING -->
+    <!-- ══════════════════════════════════════ -->
+    <div id="section-apps" class="section-view" style="display:none">
+      <div class="mb-4">
+        <div class="page-title">App Licensing</div>
+        <div class="page-sub">Manage plans, licenses, and subscriptions per app.</div>
+      </div>
+
+      <!-- Pending banner -->
+      <div class="pending-banner">
+        <div class="row gap-2">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span><strong>2 pending changes</strong> in your cart — not billed yet.</span>
+        </div>
+        <button class="btn btn-sm btn-primary" onclick="openCart()">Review & Checkout →</button>
+      </div>
+
+      <!-- Apps table -->
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>App</th>
+                <th>Plan</th>
+                <th>Licenses</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="row gap-2">
+                    <div style="width:32px;height:32px;background:#e0f2fe;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">📋</div>
+                    <div>
+                      <div class="fw-600">CRM Portal</div>
+                      <div class="text-xs text-muted">Created Jan 12, 2026</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-muted">Free</span></td>
+                <td>
+                  <div class="col" style="gap:3px">
+                    <span class="text-sm fw-600">2 / 2 seats</span>
+                    <div class="progress-track" style="min-width:80px;height:4px;"><div class="progress-fill progress-primary" style="width:100%"></div></div>
+                  </div>
+                </td>
+                <td><span class="row gap-2"><span class="dot dot-green"></span>Active</span></td>
+                <td style="text-align:right">
+                  <button class="btn btn-outline btn-sm" onclick="openAppDetail('CRM Portal','Free','#e0f2fe','📋','active')">
+                    Manage
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="row gap-2">
+                    <div style="width:32px;height:32px;background:#fef3c7;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">📦</div>
+                    <div>
+                      <div class="fw-600" style="display:flex;align-items:center;gap:6px">Inventory Pro <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2.5" style="flex-shrink:0;cursor:pointer" title="Pending changes in cart" onclick="openCart()"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+                      <div class="text-xs text-muted">Created Feb 3, 2026</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="col" style="gap:3px">
+                    <span class="badge badge-primary" style="width:fit-content">Small</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="col" style="gap:3px">
+                    <span class="text-sm fw-600">5 / 10 seats</span>
+                    <div class="progress-track" style="min-width:80px;height:4px;"><div class="progress-fill progress-primary" style="width:50%"></div></div>
+                  </div>
+                </td>
+                <td><span class="row gap-2"><span class="dot dot-green"></span>Active</span></td>
+                <td style="text-align:right">
+                  <button class="btn btn-outline btn-sm" onclick="openAppDetail('Inventory Pro','Small','#fef3c7','📦','active')">
+                    Manage
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="row gap-2">
+                    <div style="width:32px;height:32px;background:#f3e8ff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">📊</div>
+                    <div>
+                      <div class="fw-600">Analytics Hub</div>
+                      <div class="text-xs text-muted">Created Feb 20, 2026</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-muted">Free</span></td>
+                <td>
+                  <div class="col" style="gap:3px">
+                    <span class="text-sm fw-600">1 / 2 seats</span>
+                    <div class="progress-track" style="min-width:80px;height:4px;"><div class="progress-fill progress-primary" style="width:50%"></div></div>
+                  </div>
+                </td>
+                <td><span class="row gap-2"><span class="dot dot-green"></span>Active</span></td>
+                <td style="text-align:right">
+                  <button class="btn btn-outline btn-sm" onclick="openAppDetail('Analytics Hub','Free','#f3e8ff','📊','active')">
+                    Manage
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="row gap-2">
+                    <div style="width:32px;height:32px;background:#dcfce7;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">🗂</div>
+                    <div>
+                      <div class="fw-600">HR Workflows</div>
+                      <div class="text-xs text-muted">Created Mar 1, 2026</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-outline" style="color:var(--warning);border-color:var(--warning)">Cancels May 1</span></td>
+                <td>
+                  <div class="col" style="gap:3px">
+                    <span class="text-sm fw-600">8 / 10 seats</span>
+                    <div class="progress-track" style="min-width:80px;height:4px;"><div class="progress-fill progress-red" style="width:80%"></div></div>
+                  </div>
+                </td>
+                <td><span class="row gap-2"><span class="dot dot-amber"></span>Cancels May 1</span></td>
+                <td style="text-align:right">
+                  <button class="btn btn-outline btn-sm" onclick="openAppDetail('HR Workflows','Medium','#dcfce7','🗂','cancelling')">
+                    Manage
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ -->
+    <!-- SECTION: App Detail Page (Tabbed)     -->
+    <!-- ══════════════════════════════════════ -->
+    <div id="section-app-detail" class="section-view" style="display:none">
+      <!-- App header -->
+      <div class="row gap-2" style="align-items:flex-start;margin-bottom:0">
+        <button class="btn btn-ghost btn-sm" onclick="showSection('apps')" style="padding:6px;margin-top:2px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="flex-1">
+          <div class="row gap-2">
+            <div id="detail-icon" style="width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;"></div>
+            <div>
+              <div class="fw-700" style="font-size:17px" id="detail-appname">App Name</div>
+              <div class="row gap-2" style="margin-top:3px">
+                <span id="detail-plan-badge" class="badge badge-muted">Free</span>
+                <span id="detail-status-badge" class="row gap-2 text-xs text-muted"><span class="dot dot-green"></span>Active</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab bar -->
+      <div class="tab-bar" style="border-bottom:1px solid var(--border);margin:16px 0 0;display:flex;gap:0;">
+        <button class="tab-btn active" data-detail-tab="overview" onclick="switchDetailTab('overview')">Overview</button>
+        <button class="tab-btn" data-detail-tab="seats" onclick="switchDetailTab('seats')">Seats</button>
+        <button class="tab-btn" data-detail-tab="usage" onclick="switchDetailTab('usage')">Usage</button>
+        <button class="tab-btn" data-detail-tab="coupons" onclick="switchDetailTab('coupons')">Coupons</button>
+        <button class="tab-btn" data-detail-tab="subscription" onclick="switchDetailTab('subscription')">Subscription</button>
+      </div>
+
+      <!-- ─── TAB: Overview ─────────────────── -->
+      <div class="detail-tab-panel active" id="dtab-overview" style="padding-top:24px">
+        <!-- Plan + Cost row -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:24px">
+          <div class="stat-card">
+            <div class="stat-label">Current Plan</div>
+            <div class="stat-value" id="detail-plan-name" style="font-size:20px">Free</div>
+            <div style="margin-top:10px"><button class="btn btn-outline btn-sm" onclick="openPlanModalFromDetail()" style="font-size:12px">Change Plan</button></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Monthly Cost</div>
+            <div class="stat-value" id="detail-monthly-cost" style="font-size:20px">$0</div>
+            <div class="stat-sub">per month · billed monthly</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Next Billing</div>
+            <div class="stat-value" style="font-size:20px">May 1</div>
+            <div class="stat-sub">2026 · auto-renews</div>
+          </div>
+        </div>
+
+        <!-- Quick glance -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px">
+          <div class="card" style="cursor:pointer" onclick="switchDetailTab('seats')">
+            <div class="row-between mb-2">
+              <div class="fw-600" style="font-size:13px">Seats</div>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted-fg)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div style="display:flex;align-items:baseline;gap:6px">
+              <span style="font-size:24px;font-weight:700" id="detail-overview-seats">5</span>
+              <span class="text-sm text-muted">/ <span id="detail-overview-seats-total">10</span> assigned</span>
+            </div>
+            <div class="progress-track" style="margin-top:8px;height:4px"><div class="progress-fill progress-primary" id="detail-overview-seats-bar" style="width:50%"></div></div>
+          </div>
+          <div class="card" style="cursor:pointer" onclick="switchDetailTab('usage')">
+            <div class="row-between mb-2">
+              <div class="fw-600" style="font-size:13px">Storage</div>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted-fg)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div style="display:flex;align-items:baseline;gap:6px">
+              <span style="font-size:24px;font-weight:700">8.5</span>
+              <span class="text-sm text-muted">/ 10 GB</span>
+            </div>
+            <div class="progress-track" style="margin-top:8px;height:4px"><div class="progress-fill progress-amber" style="width:85%"></div></div>
+          </div>
+        </div>
+
+        <!-- Active coupons preview -->
+        <div class="card">
+          <div class="row-between mb-3">
+            <div class="fw-600" style="font-size:13px">Active Coupons</div>
+            <button class="btn btn-ghost btn-sm" onclick="switchDetailTab('coupons')" style="font-size:12px;padding:4px 8px">View All</button>
+          </div>
+          <div id="detail-coupons-preview">
+            <div class="row-between" style="padding:8px 0">
+              <div>
+                <div class="fw-600" style="font-size:13px">ENTERPRISE-TRIAL-90</div>
+                <div class="text-xs text-muted">Storage: +50 GB · Expires Jun 30, 2026</div>
+              </div>
+              <span class="badge badge-green" style="font-size:10px">Active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── TAB: Seats ────────────────────── -->
+      <div class="detail-tab-panel" id="dtab-seats" style="display:none;padding-top:24px">
+        <!-- Seat Management -->
+        <div class="card mb-4">
+          <div class="row-between align-items:center" style="align-items:center">
+            <div>
+              <div class="fw-600 mb-1">Seat Count</div>
+              <div class="text-xs text-muted">Increase any time. Decrease takes effect next cycle.</div>
+            </div>
+            <div class="row-between align-items:center" style="align-items:center;gap:12px">
+              <div class="seat-stepper">
+                <button class="stepper-btn" onclick="changeLicenseSeat(-1)">−</button>
+                <input class="stepper-val" id="license-seat-count" type="text" value="10" readonly style="width:44px">
+                <button class="stepper-btn" onclick="changeLicenseSeat(1)">+</button>
+              </div>
+              <button class="btn btn-primary btn-sm" id="save-seats-btn" onclick="saveLicenses()" disabled>Add to Cart</button>
+            </div>
+          </div>
+
+          <div class="alert alert-warning" id="seat-reduce-error" style="display:none;padding:8px 12px;margin:12px 0 0;margin-bottom:0">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+            <span style="font-size:12px">You have <span id="assigned-count-msg">5</span> assigned. Unassign 1 to reduce.</span>
+          </div>
+        </div>
+
+        <!-- Assigned users -->
+        <div class="row-between mb-3" style="align-items:center;gap:10px">
+          <div class="fw-600">Assigned Users</div>
+          <div style="display:flex;gap:8px;align-items:center;flex:1;max-width:300px">
+            <input class="input-field" id="assigned-users-search" placeholder="Search by name or email..." style="font-size:12px;flex:1;padding:6px 10px" onkeyup="searchAssignedUsers()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted-fg)" stroke-width="2" style="margin-right:-30px;pointer-events:none"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="assignNewUser()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Assign User
+          </button>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Assigned</th>
+                <th style="text-align:right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="license-user-tbody">
+              <tr>
+                <td><div class="row gap-2"><div style="width:26px;height:26px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--primary)">AJ</div><span class="fw-600">Alice Johnson</span></div></td>
+                <td class="text-muted">alice@org.com</td>
+                <td class="text-muted text-sm">Apr 1, 2026</td>
+                <td style="text-align:right"><button class="btn btn-ghost btn-xs" style="color:var(--destructive)" onclick="removeUserRow(this,'Alice Johnson')">Remove</button></td>
+              </tr>
+              <tr>
+                <td><div class="row gap-2"><div style="width:26px;height:26px;border-radius:50%;background:#fef3c7;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#92400e">BS</div><span class="fw-600">Bob Smith</span></div></td>
+                <td class="text-muted">bob@org.com</td>
+                <td class="text-muted text-sm">Feb 10, 2026</td>
+                <td style="text-align:right"><button class="btn btn-ghost btn-xs" style="color:var(--destructive)" onclick="removeUserRow(this,'Bob Smith')">Remove</button></td>
+              </tr>
+              <tr>
+                <td><div class="row gap-2"><div style="width:26px;height:26px;border-radius:50%;background:#f3e8ff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#7c3aed">CK</div><span class="fw-600">Carol Kim</span></div></td>
+                <td class="text-muted">carol@org.com</td>
+                <td class="text-muted text-sm">Feb 15, 2026</td>
+                <td style="text-align:right"><button class="btn btn-ghost btn-xs" style="color:var(--destructive)" onclick="removeUserRow(this,'Carol Kim')">Remove</button></td>
+              </tr>
+              <tr>
+                <td><div class="row gap-2"><div style="width:26px;height:26px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#16a34a">DL</div><span class="fw-600">David Lee</span></div></td>
+                <td class="text-muted">david@org.com</td>
+                <td class="text-muted text-sm">Mar 2, 2026</td>
+                <td style="text-align:right"><button class="btn btn-ghost btn-xs" style="color:var(--destructive)" onclick="removeUserRow(this,'David Lee')">Remove</button></td>
+              </tr>
+              <tr>
+                <td><div class="row gap-2"><div style="width:26px;height:26px;border-radius:50%;background:#e0f2fe;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0369a1">EM</div><span class="fw-600">Eve Martinez</span></div></td>
+                <td class="text-muted">eve@org.com</td>
+                <td class="text-muted text-sm">Mar 10, 2026</td>
+                <td style="text-align:right"><button class="btn btn-ghost btn-xs" style="color:var(--destructive)" onclick="removeUserRow(this,'Eve Martinez')">Remove</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── TAB: Usage ────────────────────── -->
+      <div class="detail-tab-panel" id="dtab-usage" style="display:none;padding-top:24px">
+        <div class="alert alert-warning mb-4">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span><strong>2 dimensions approaching limit.</strong> Consider upgrading or purchasing add-ons.</span>
+        </div>
+
+        <!-- Search -->
+        <div class="mb-3" style="display:flex;align-items:center;gap:10px;max-width:320px">
+          <input class="input-field" id="usage-search" placeholder="Search dimension..." style="font-size:12px;padding:6px 10px;flex:1" onkeyup="searchUsageTable()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted-fg)" stroke-width="2" style="margin-right:-30px;pointer-events:none"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </div>
+
+        <!-- Usage Table -->
+        <div class="card" style="padding:0;overflow:hidden;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Dimension</th>
+                <th style="text-align:center">Usage</th>
+                <th>Current / Limit</th>
+                <th>Source</th>
+                <th style="text-align:right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Storage -->
+              <tr>
+                <td class="fw-600">Storage</td>
+                <td style="text-align:center">
+                  <div style="display:flex;align-items:center;justify-content:center;gap:6px">
+                    <div class="progress-track" style="width:60px;height:4px"><div class="progress-fill progress-primary" style="width:65%"></div></div>
+                    <span class="text-sm fw-600">65%</span>
+                  </div>
+                </td>
+                <td><span class="text-sm">6.5 GB / 10 GB</span></td>
+                <td><span class="text-xs text-muted">Base (5 GB) + Add-on (5 GB)</span></td>
+                <td style="text-align:right"><button class="btn btn-outline btn-xs" onclick="openAddonsFromDetail()">+ Bump Up</button></td>
+              </tr>
+              <!-- Records -->
+              <tr>
+                <td class="fw-600">Records</td>
+                <td style="text-align:center">
+                  <div style="display:flex;align-items:center;justify-content:center;gap:6px">
+                    <div class="progress-track" style="width:60px;height:4px"><div class="progress-fill progress-primary" style="width:50%"></div></div>
+                    <span class="text-sm fw-600">50%</span>
+                  </div>
+                </td>
+                <td><span class="text-sm">50K / 100K</span></td>
+                <td><span class="text-xs text-muted">Base plan only</span></td>
+                <td style="text-align:right"><button class="btn btn-outline btn-xs" onclick="openAddonsFromDetail()">+ Bump Up</button></td>
+              </tr>
+              <!-- Workflows (Warning) -->
+              <tr style="background:var(--warning-light)">
+                <td class="fw-600">Workflows</td>
+                <td style="text-align:center">
+                  <div style="display:flex;align-items:center;justify-content:center;gap:6px">
+                    <div class="progress-track" style="width:60px;height:4px"><div class="progress-fill progress-amber" style="width:85%"></div></div>
+                    <span class="text-sm fw-600" style="color:var(--warning)">85%</span>
+                  </div>
+                </td>
+                <td><span class="text-sm">850 / 1,000</span> <span class="badge badge-amber">Warning</span></td>
+                <td><span class="text-xs text-muted">Base plan only</span></td>
+                <td style="text-align:right"><button class="btn btn-sm btn-primary" onclick="openAddonsFromDetail()">+ Add Credits</button></td>
+              </tr>
+              <!-- Tables -->
+              <tr>
+                <td class="fw-600">Tables</td>
+                <td style="text-align:center">
+                  <div style="display:flex;align-items:center;justify-content:center;gap:6px">
+                    <div class="progress-track" style="width:60px;height:4px"><div class="progress-fill progress-primary" style="width:35%"></div></div>
+                    <span class="text-sm fw-600">35%</span>
+                  </div>
+                </td>
+                <td><span class="text-sm">7 / 20</span></td>
+                <td><span class="text-xs text-muted">Base plan only</span></td>
+                <td style="text-align:right"><button class="btn btn-outline btn-xs" onclick="showToast('Table count cannot be purchased as add-on. Upgrade plan instead.','info')">Upgrade Plan</button></td>
+              </tr>
+              <!-- PDF Credits (Critical) -->
+              <tr style="background:#fff5f5;border-left:3px solid var(--destructive)">
+                <td class="fw-600" style="color:var(--destructive)">PDF Credits</td>
+                <td style="text-align:center">
+                  <div style="display:flex;align-items:center;justify-content:center;gap:6px">
+                    <div class="progress-track" style="width:60px;height:4px"><div class="progress-fill progress-red" style="width:92%"></div></div>
+                    <span class="text-sm fw-600" style="color:var(--destructive)">92%</span>
+                  </div>
+                </td>
+                <td><span class="text-sm">460 / 500</span> <span class="badge badge-red">Critical</span></td>
+                <td><span class="text-xs text-muted">Base (500)</span></td>
+                <td style="text-align:right"><button class="btn btn-sm btn-destructive" onclick="openAddonsFromDetail()">+ Buy Now</button></td>
+              </tr>
+              <!-- AI Credits -->
+              <tr>
+                <td class="fw-600">AI Credits</td>
+                <td style="text-align:center">
+                  <div style="display:flex;align-items:center;justify-content:center;gap:6px">
+                    <div class="progress-track" style="width:60px;height:4px"><div class="progress-fill progress-primary" style="width:15%"></div></div>
+                    <span class="text-sm fw-600">15%</span>
+                  </div>
+                </td>
+                <td><span class="text-sm">150 / 1,000</span></td>
+                <td><span class="text-xs text-muted">Base plan only</span></td>
+                <td style="text-align:right"><button class="btn btn-outline btn-xs" onclick="openAddonsFromDetail()">+ Bump Up</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── TAB: Coupons ──────────────────── -->
+      <div class="detail-tab-panel" id="dtab-coupons" style="display:none;padding-top:24px">
+        <!-- Apply coupon -->
+        <div class="card mb-4">
+          <div class="fw-600 mb-2">Apply a Coupon</div>
+          <div class="text-xs text-muted mb-3">Coupons extend limits or unlock features. They cannot be removed once applied — they expire automatically.</div>
+          <div class="row gap-2">
+            <input class="input-field" id="detail-coupon-input" placeholder="Enter coupon code" style="flex:1;max-width:300px">
+            <button class="btn btn-primary btn-sm" onclick="applyDetailCoupon()">Apply</button>
+          </div>
+          <div id="detail-coupon-result" style="display:none;margin-top:10px"></div>
+        </div>
+
+        <!-- Active coupons -->
+        <div class="fw-600 mb-3">Active Coupons</div>
+        <div id="detail-coupons-active">
+          <div class="card card-sm mb-3">
+            <div class="row-between mb-1">
+              <span class="fw-600" style="font-size:13px">ENTERPRISE-TRIAL-90</span>
+              <span class="badge badge-green">Active</span>
+            </div>
+            <div class="text-sm text-muted">Storage limit override: +50 GB</div>
+            <div class="row-between" style="margin-top:8px">
+              <div class="text-xs text-muted">Applied: Mar 15, 2026</div>
+              <div class="text-xs text-muted">Expires: Jun 30, 2026</div>
+            </div>
+            <div class="progress-track" style="margin-top:6px;height:3px"><div class="progress-fill progress-primary" style="width:35%"></div></div>
+            <div class="text-xs text-muted" style="margin-top:4px">35% of duration elapsed</div>
+          </div>
+
+          <div class="card card-sm mb-3">
+            <div class="row-between mb-1">
+              <span class="fw-600" style="font-size:13px">LAUNCH-BONUS-2026</span>
+              <span class="badge badge-muted">Permanent</span>
+            </div>
+            <div class="text-sm text-muted">PDF Credits: +200 bonus credits</div>
+            <div class="row-between" style="margin-top:8px">
+              <div class="text-xs text-muted">Applied: Jan 5, 2026</div>
+              <div class="text-xs text-muted">No expiry</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expired coupons -->
+        <div class="fw-600 mb-3" style="margin-top:24px;color:var(--muted-fg)">Expired Coupons</div>
+        <div id="detail-coupons-expired">
+          <div class="card card-sm mb-3" style="opacity:.6">
+            <div class="row-between mb-1">
+              <span class="fw-600" style="font-size:13px">BETA-WELCOME-50</span>
+              <span class="badge badge-muted">Expired</span>
+            </div>
+            <div class="text-sm text-muted">Workflow credits: +500 runs</div>
+            <div class="row-between" style="margin-top:8px">
+              <div class="text-xs text-muted">Applied: Nov 1, 2025</div>
+              <div class="text-xs text-muted">Expired: Jan 31, 2026</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── TAB: Subscription ─────────────── -->
+      <div class="detail-tab-panel" id="dtab-subscription" style="display:none;padding-top:24px">
+        <!-- Subscription info -->
+        <div class="card mb-4">
+          <div class="fw-600 mb-3" style="font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted-fg)">Subscription Details</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px">
+            <div>
+              <div class="text-xs text-muted mb-1">Plan</div>
+              <div class="fw-600" id="detail-sub-plan">Free</div>
+            </div>
+            <div>
+              <div class="text-xs text-muted mb-1">Billing Cycle</div>
+              <div class="fw-600">Monthly</div>
+            </div>
+            <div>
+              <div class="text-xs text-muted mb-1">Started</div>
+              <div class="fw-600">Feb 3, 2026</div>
+            </div>
+            <div>
+              <div class="text-xs text-muted mb-1">Next Renewal</div>
+              <div class="fw-600">May 1, 2026</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent invoices for this app -->
+        <div class="card mb-4">
+          <div class="row-between mb-3">
+            <div class="fw-600" style="font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted-fg)">Recent Invoices</div>
+            <button class="btn btn-ghost btn-sm" onclick="showSection('invoices')" style="font-size:12px;padding:4px 8px">View All</button>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+            <table class="data-table" style="margin:0">
+              <thead>
+                <tr><th>Date</th><th>Amount</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="text-sm">Apr 1, 2026</td>
+                  <td class="text-sm fw-600">$226.80</td>
+                  <td><span class="badge badge-green">Paid</span></td>
+                </tr>
+                <tr>
+                  <td class="text-sm">Mar 1, 2026</td>
+                  <td class="text-sm fw-600">$180.00</td>
+                  <td><span class="badge badge-green">Paid</span></td>
+                </tr>
+                <tr>
+                  <td class="text-sm">Feb 1, 2026</td>
+                  <td class="text-sm fw-600">$160.00</td>
+                  <td><span class="badge badge-green">Paid</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Cancel section -->
+        <div id="detail-cancel-section">
+          <div class="card" style="border-color:#fca5a5;background:#fff9f9">
+            <div class="fw-600 mb-2" style="font-size:13px;color:var(--destructive)">Cancel Subscription</div>
+            <div class="text-sm text-muted mb-4">Cancelling will take effect at the end of the current billing cycle. No refund for the current period. Your app will revert to Free or become Inactive.</div>
+
+            <!-- Step-by-step cancel -->
+            <div id="cancel-step-1">
+              <div class="fw-600 mb-2" style="font-size:13px">Before you cancel, consider:</div>
+              <ul style="padding-left:16px;font-size:13px;color:var(--muted-fg);line-height:2;margin-bottom:16px">
+                <li>Storage above 500 MB will become inaccessible (currently using 8.5 GB)</li>
+                <li>Records above 1K will be archived (currently 45K)</li>
+                <li>All recurring add-ons will be cancelled</li>
+                <li>Assigned seats beyond Free limit will be removed</li>
+              </ul>
+              <button class="btn btn-outline btn-sm" style="color:var(--destructive);border-color:var(--destructive)" onclick="showCancelStep2()">I understand, continue</button>
+            </div>
+
+            <div id="cancel-step-2" style="display:none">
+              <div class="mb-3">
+                <label class="label">Why are you cancelling? <span class="text-muted">(optional)</span></label>
+                <select class="input-field" id="cancel-reason" style="max-width:320px">
+                  <option value="">Select a reason...</option>
+                  <option>Too expensive</option>
+                  <option>Switching to another product</option>
+                  <option>Missing features</option>
+                  <option>No longer needed</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="mb-4">
+                <label class="label">Anything else? <span class="text-muted">(optional)</span></label>
+                <textarea class="input-field" rows="2" placeholder="Tell us what we could do better..." style="resize:vertical;max-width:400px"></textarea>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-destructive btn-sm" onclick="confirmDetailCancel()">Confirm Cancellation</button>
+                <button class="btn btn-ghost btn-sm" onclick="hideCancelStep2()">Go back</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Undo cancellation (hidden) -->
+        <div id="detail-undo-section" style="display:none">
+          <div class="card" style="border-color:var(--success);background:var(--success-light)">
+            <div class="fw-600 mb-2" style="font-size:13px;color:var(--success)">Cancellation Scheduled</div>
+            <div class="text-sm text-muted mb-3">This subscription will cancel on <strong>May 1, 2026</strong>. Until then, everything works as normal. You can undo this at any time.</div>
+            <button class="btn btn-primary btn-sm" onclick="undoDetailCancellation()">Undo Cancellation</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- section-licenses kept as redirect target -->
+    <div id="section-licenses" class="section-view" style="display:none"></div>
+
+    <!-- ══════════════════════════════════════ -->
+    <!-- SECTION: Paywall (Full page, Flow 2)  -->
+    <!-- ══════════════════════════════════════ -->
+    <div id="section-paywall" class="section-view" style="display:none">
+      <div style="min-height:calc(100vh - 120px);display:flex;align-items:center;justify-content:center;">
+        <div style="width:100%;max-width:480px;text-align:center;">
+
+          <!-- Lock icon -->
+          <div style="width:64px;height:64px;border-radius:16px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.75"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+
+          <div style="font-size:22px;font-weight:700;margin-bottom:8px;">Free app limit reached</div>
+          <div style="font-size:14px;color:var(--muted-fg);line-height:1.7;margin-bottom:32px;">
+            Your org is on the <strong>Free plan</strong>, which allows up to <strong>3 apps</strong>.<br>
+            To create <strong id="paywall-app-name">"New App"</strong>, select a paid plan.
+          </div>
+
+          <!-- Plan comparison strip -->
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:28px;text-align:left;">
+            <div style="border:2px solid var(--border);border-radius:8px;padding:14px;">
+              <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Small</div>
+              <ul style="list-style:none;font-size:12px;color:var(--muted-fg);line-height:1.9;">
+                <li>10 users</li>
+                <li>50K records</li>
+                <li>5 GB storage</li>
+                <li>500 workflows</li>
+              </ul>
+            </div>
+            <div style="border:2px solid var(--primary);border-radius:8px;padding:14px;background:var(--primary-light);position:relative;">
+              <div style="position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;font-size:9.5px;font-weight:700;padding:2px 10px;border-radius:0 0 6px 6px;">Most Popular</div>
+              <div style="font-size:13px;font-weight:700;margin-bottom:6px;margin-top:8px;">Medium</div>
+              <ul style="list-style:none;font-size:12px;color:var(--muted-fg);line-height:1.9;">
+                <li>25 users</li>
+                <li>200K records</li>
+                <li>25 GB storage</li>
+                <li>2,000 workflows</li>
+              </ul>
+            </div>
+            <div style="border:2px solid var(--border);border-radius:8px;padding:14px;">
+              <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Large</div>
+              <ul style="list-style:none;font-size:12px;color:var(--muted-fg);line-height:1.9;">
+                <li>100 users</li>
+                <li>1M records</li>
+                <li>100 GB storage</li>
+                <li>10K workflows</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Note: pricing from gateway -->
+          <div style="font-size:11.5px;color:var(--muted-fg);margin-bottom:24px;">
+            Pricing is per seat / per month. Amount calculated at checkout.
+          </div>
+
+          <!-- Actions -->
+          <div style="display:flex;gap:10px;justify-content:center;">
+            <button class="btn btn-primary" style="padding:10px 28px;font-size:14px;" onclick="showSection('apps'); openPlanModal(paywallPendingApp,'Free')">
+              Choose a Plan
+            </button>
+            <button class="btn btn-secondary" style="padding:10px 20px;font-size:14px;" onclick="showSection('apps')">
+              Cancel
+            </button>
+          </div>
+
+          <div style="margin-top:20px;font-size:12px;color:var(--muted-fg);">
+            No app is created until plan is selected and payment is confirmed.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- section-usage redirects to Usage tab -->
+    <div id="section-usage" class="section-view" style="display:none"></div>
+
+    <!-- ══════════════════════════════════════ -->
+    <!-- SECTION: Cart & Checkout (Full page)  -->
+    <!-- ══════════════════════════════════════ -->
+    <div id="section-cart" class="section-view" style="display:none">
+      <div class="row gap-2 mb-5">
+        <button class="btn btn-ghost btn-sm" onclick="showSection('apps')" style="padding:6px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div>
+          <div class="page-title">Review & Checkout</div>
+          <div class="page-sub">Review all pending changes before billing. Nothing is charged until you confirm.</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start;">
+        <!-- Left: changes -->
+        <div>
+          <div class="fw-600 mb-3" style="font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg)">Pending Changes</div>
+          <div id="cart-items-list">
+            <div class="cart-item">
+              <div class="cart-item-app">Inventory Pro</div>
+              <div class="cart-item-desc">Plan: Free → Small · 5 seats</div>
+              <div class="cart-item-price">Amount calculated by gateway at billing</div>
+              <button class="cart-remove" onclick="removeCartItem(this)" title="Remove">×</button>
+            </div>
+            <div class="cart-item">
+              <div class="cart-item-app">Analytics Hub</div>
+              <div class="cart-item-desc">Add-on: Storage 50 GB/mo (recurring)</div>
+              <div class="cart-item-price">Amount calculated by gateway at billing</div>
+              <button class="cart-remove" onclick="removeCartItem(this)" title="Remove">×</button>
+            </div>
+          </div>
+          <div id="cart-empty-state" style="display:none;padding:32px;text-align:center;color:var(--muted-fg);border:1px dashed var(--border);border-radius:var(--radius);">
+            No pending changes. Go back and make changes to stage them here.
+          </div>
+
+          <!-- Coupon -->
+          <div class="divider"></div>
+          <div class="fw-600 mb-3" style="font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg)">Coupon</div>
+          <div class="row gap-2 mb-2">
+            <input class="input-field" id="coupon-input" placeholder="Enter coupon code (try LAUNCH50)" style="flex:1;max-width:280px">
+            <button class="btn btn-outline btn-sm" onclick="applyCoupon()">Apply</button>
+          </div>
+          <div id="coupon-result" style="display:none"></div>
+        </div>
+
+        <!-- Right: summary + payment -->
+        <div style="position:sticky;top:0;">
+          <div class="card mb-3">
+            <div class="fw-600 mb-3" style="font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg)">Order Summary</div>
+            <div class="row-between mb-2 text-sm">
+              <span class="text-muted">Subtotal</span><span>From gateway</span>
+            </div>
+            <div class="row-between mb-2 text-sm">
+              <span class="text-muted">Coupon</span>
+              <span id="coupon-discount" style="color:var(--success)">—</span>
+            </div>
+            <div class="divider" style="margin:10px 0"></div>
+            <div class="row-between fw-600 mb-1">
+              <span>Total</span><span>From gateway</span>
+            </div>
+            <div class="text-xs text-muted">Renews 1st of each month</div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="fw-600 mb-3" style="font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg)">Payment Method</div>
+            <div class="row-between">
+              <div class="row gap-2">
+                <svg width="28" height="18" viewBox="0 0 46 30" fill="none"><rect width="46" height="30" rx="4" fill="#1a1f71"/><text x="6" y="22" font-size="12" fill="#fff" font-family="sans-serif" font-weight="bold">VISA</text></svg>
+                <div>
+                  <div class="fw-600 text-sm">Visa •••• 4242</div>
+                  <div class="text-xs text-muted">Exp 12/27</div>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-xs" onclick="openPaymentModal()">Change</button>
+            </div>
+          </div>
+
+          <button class="btn btn-primary w-full" id="pay-btn" onclick="confirmPayment()" style="justify-content:center;padding:11px;font-size:14px;">
+            Confirm & Pay
+          </button>
+          <button class="btn btn-secondary w-full mt-2" onclick="showSection('apps')" style="justify-content:center;">
+            ← Back to Billing
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ -->
+    <!-- SECTION: Invoices (Flow 12)            -->
+    <!-- ══════════════════════════════════════ -->
+    <div id="section-invoices" class="section-view" style="display:none">
+      <div class="row-between mb-4">
+        <div>
+          <div class="page-title">Billing History</div>
+          <div class="page-sub">All invoices for your organization.</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="showSection('apps')">← Back to Apps</button>
+      </div>
+
+      <div class="alert alert-danger mb-4">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span><strong>Payment overdue.</strong> February invoice failed. <a href="#" style="color:var(--destructive);font-weight:600" onclick="openPaymentModal()">Update Payment Method →</a></span>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Invoice #</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th style="text-align:right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Apr 1, 2026</td>
+                <td class="text-muted">INV-2026-0401</td>
+                <td class="fw-600">$284.00</td>
+                <td><span class="row gap-2"><span class="dot dot-green"></span><span class="badge badge-green">Paid</span></span></td>
+                <td style="text-align:right">
+                  <button class="btn btn-outline btn-xs" onclick="openInvoiceDetail()">View</button>
+                  <button class="btn btn-ghost btn-xs" onclick="showToast('Invoice PDF downloaded.','success')">PDF</button>
+                </td>
+              </tr>
+              <tr>
+                <td>Mar 1, 2026</td>
+                <td class="text-muted">INV-2026-0301</td>
+                <td class="fw-600">$247.00</td>
+                <td><span class="row gap-2"><span class="dot dot-green"></span><span class="badge badge-green">Paid</span></span></td>
+                <td style="text-align:right">
+                  <button class="btn btn-outline btn-xs" onclick="showToast('Opening invoice...','info')">View</button>
+                  <button class="btn btn-ghost btn-xs" onclick="showToast('Invoice PDF downloaded.','success')">PDF</button>
+                </td>
+              </tr>
+              <tr class="invoice-row-failed" style="background:#fff9f9">
+                <td>Feb 1, 2026</td>
+                <td class="text-muted">INV-2026-0201</td>
+                <td class="fw-600">$247.00</td>
+                <td><span class="row gap-2"><span class="dot dot-red"></span><span class="badge badge-red">Failed</span></span></td>
+                <td style="text-align:right">
+                  <button class="btn btn-destructive btn-xs" onclick="openPaymentModal()">Update Payment</button>
+                </td>
+              </tr>
+              <tr>
+                <td>Jan 1, 2026</td>
+                <td class="text-muted">INV-2026-0101</td>
+                <td class="fw-600">$120.00</td>
+                <td><span class="row gap-2"><span class="dot dot-green"></span><span class="badge badge-green">Paid</span></span></td>
+                <td style="text-align:right">
+                  <button class="btn btn-outline btn-xs" onclick="showToast('Opening invoice...','info')">View</button>
+                  <button class="btn btn-ghost btn-xs" onclick="showToast('Invoice PDF downloaded.','success')">PDF</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- OVERLAY (shared)                               -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- PLAN SELECTION MODAL (Flow 3)                  -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="modal modal-xl" id="plan-modal">
+  <div class="modal-header">
+    <h3>Change Plan — <span id="plan-modal-app">App Name</span></h3>
+    <button class="close-btn" onclick="closeModal('plan-modal')">×</button>
+  </div>
+  <div class="modal-body">
+    <div id="plan-step-1">
+      <p class="text-muted text-sm mb-4">Current plan: <strong id="current-plan-label">Free</strong>. Select a new plan below.</p>
+
+      <!-- Plan Comparison Table -->
+      <div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px">
+        <table class="data-table" style="margin:0">
+          <thead>
+            <tr style="background:var(--card);border-bottom:2px solid var(--border)">
+              <th style="text-align:left;width:30%"><span class="text-xs fw-600" style="text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg)">Features</span></th>
+              <th style="text-align:center;width:17.5%">
+                <button onclick="selectPlan('free',document.querySelector('[data-plan-btn=free]'))" class="btn btn-ghost" style="padding:0;width:100%;border:none;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:center" data-plan-btn="free">
+                  <span class="text-xs fw-600" style="text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg)">Free</span>
+                  <span style="font-size:16px;font-weight:700">$0</span>
+                  <span class="text-xs text-muted">per app/mo</span>
+                </button>
+              </th>
+              <th style="text-align:center;width:17.5%;background:color-mix(in srgb, var(--primary) 8%, transparent);border-left:1px solid var(--border);border-right:1px solid var(--border)">
+                <button onclick="selectPlan('small',document.querySelector('[data-plan-btn=small]'))" class="btn btn-ghost" style="padding:0;width:100%;border:none;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:center;color:var(--primary)" data-plan-btn="small">
+                  <span class="text-xs fw-600" style="text-transform:uppercase;letter-spacing:.05em">Small</span>
+                  <span style="font-size:16px;font-weight:700">Per seat</span>
+                  <span class="text-xs">per app/mo</span>
+                </button>
+              </th>
+              <th style="text-align:center;width:17.5%">
+                <button onclick="selectPlan('medium',document.querySelector('[data-plan-btn=medium]'))" class="btn btn-ghost" style="padding:0;width:100%;border:none;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:center" data-plan-btn="medium">
+                  <span class="text-xs fw-600" style="text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg)">Medium</span>
+                  <span style="font-size:16px;font-weight:700">Per seat</span>
+                  <span class="text-xs text-muted">per app/mo</span>
+                  <span class="badge badge-primary" style="font-size:9px;margin-top:2px">Popular</span>
+                </button>
+              </th>
+              <th style="text-align:center;width:17.5%">
+                <button onclick="selectPlan('large',document.querySelector('[data-plan-btn=large]'))" class="btn btn-ghost" style="padding:0;width:100%;border:none;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:center" data-plan-btn="large">
+                  <span class="text-xs fw-600" style="text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg)">Large</span>
+                  <span style="font-size:16px;font-weight:700">Per seat</span>
+                  <span class="text-xs text-muted">per app/mo</span>
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Core Platform section -->
+            <tr style="background:var(--muted)">
+              <td colspan="5" style="padding:8px 12px"><span class="text-xs fw-600" style="text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg)">Platform Limits</span></td>
+            </tr>
+            <tr style="border-top:1px solid var(--border);hover:background:var(--muted)">
+              <td style="font-size:13px;font-weight:500">Users per app</td>
+              <td style="text-align:center"><span class="text-sm">2</span></td>
+              <td style="text-align:center;background:color-mix(in srgb, var(--primary) 4%, transparent)"><span class="text-sm fw-600">10</span></td>
+              <td style="text-align:center"><span class="text-sm">25</span></td>
+              <td style="text-align:center"><span class="text-sm">100</span></td>
+            </tr>
+            <tr style="border-top:1px solid var(--border)">
+              <td style="font-size:13px;font-weight:500">Tables</td>
+              <td style="text-align:center"><span class="text-sm">5</span></td>
+              <td style="text-align:center;background:color-mix(in srgb, var(--primary) 4%, transparent)"><span class="text-sm fw-600">20</span></td>
+              <td style="text-align:center"><span class="text-sm">50</span></td>
+              <td style="text-align:center"><span class="text-sm">200</span></td>
+            </tr>
+            <tr style="border-top:1px solid var(--border)">
+              <td style="font-size:13px;font-weight:500">Records</td>
+              <td style="text-align:center"><span class="text-sm">1K</span></td>
+              <td style="text-align:center;background:color-mix(in srgb, var(--primary) 4%, transparent)"><span class="text-sm fw-600">50K</span></td>
+              <td style="text-align:center"><span class="text-sm">200K</span></td>
+              <td style="text-align:center"><span class="text-sm">1M</span></td>
+            </tr>
+            <tr style="border-top:1px solid var(--border)">
+              <td style="font-size:13px;font-weight:500">Storage</td>
+              <td style="text-align:center"><span class="text-sm">500 MB</span></td>
+              <td style="text-align:center;background:color-mix(in srgb, var(--primary) 4%, transparent)"><span class="text-sm fw-600">5 GB</span></td>
+              <td style="text-align:center"><span class="text-sm">25 GB</span></td>
+              <td style="text-align:center"><span class="text-sm">100 GB</span></td>
+            </tr>
+            <!-- Support section -->
+            <tr style="background:var(--muted);border-top:1px solid var(--border)">
+              <td colspan="5" style="padding:8px 12px"><span class="text-xs fw-600" style="text-transform:uppercase;letter-spacing:.05em;color:var(--muted-fg)">Support & Extras</span></td>
+            </tr>
+            <tr style="border-top:1px solid var(--border)">
+              <td style="font-size:13px;font-weight:500">Add-ons</td>
+              <td style="text-align:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted-fg)" stroke-width="2" style="margin:0 auto"><line x1="5" y1="12" x2="19" y2="12"/></svg></td>
+              <td style="text-align:center;background:color-mix(in srgb, var(--primary) 4%, transparent)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></td>
+              <td style="text-align:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></td>
+              <td style="text-align:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></td>
+            </tr>
+            <tr style="border-top:1px solid var(--border)">
+              <td style="font-size:13px;font-weight:500">API Access</td>
+              <td style="text-align:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted-fg)" stroke-width="2" style="margin:0 auto"><line x1="5" y1="12" x2="19" y2="12"/></svg></td>
+              <td style="text-align:center;background:color-mix(in srgb, var(--primary) 4%, transparent)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></td>
+              <td style="text-align:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></td>
+              <td style="text-align:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Enterprise CTA -->
+      <button class="btn btn-outline" onclick="openEnterpriseForm()" style="width:100%;padding:12px;font-size:13px;font-weight:600">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Enterprise Plans — Contact Sales
+      </button>
+
+      <!-- Downgrade warning (conditionally shown) -->
+      <div class="alert alert-warning mt-4" id="downgrade-warning" style="display:none">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div>
+          <div class="fw-600">Quota impact detected</div>
+          <div class="text-sm" style="margin-top:3px">Your current storage (8.5 GB) exceeds the new plan limit (5 GB). Existing data retained but you cannot grow beyond the new limit. No refund. Takes effect next billing cycle.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Seat picker + diff -->
+    <div id="plan-step-2" style="display:none">
+      <div class="row-between mb-4">
+        <div class="fw-600" style="font-size:15px">Configure Licenses</div>
+        <span class="badge badge-primary" id="selected-plan-badge">Small</span>
+      </div>
+      <div class="row-between mb-4" style="background:var(--muted);padding:14px;border-radius:var(--radius)">
+        <div>
+          <div class="label">Number of seats</div>
+          <div class="text-xs text-muted">Billed per seat/mo. Gateway calculates exact amount.</div>
+        </div>
+        <div class="seat-stepper">
+          <button class="stepper-btn" id="seat-minus" onclick="changeSeat(-1)">−</button>
+          <input class="stepper-val" id="seat-count" type="text" value="5" readonly>
+          <button class="stepper-btn" id="seat-plus" onclick="changeSeat(1)">+</button>
+        </div>
+      </div>
+      <table class="diff-table mb-4">
+        <thead><tr><th>Dimension</th><th>Current</th><th>New</th><th>Change</th></tr></thead>
+        <tbody id="diff-tbody">
+          <tr><td>Users</td><td>2</td><td>10</td><td class="diff-up">↑ +8</td></tr>
+          <tr><td>Tables</td><td>5</td><td>20</td><td class="diff-up">↑ +15</td></tr>
+          <tr><td>Records</td><td>1K</td><td>50K</td><td class="diff-up">↑ +49K</td></tr>
+          <tr><td>Storage</td><td>500 MB</td><td>5 GB</td><td class="diff-up">↑ +4.5 GB</td></tr>
+          <tr><td>Workflows</td><td>50</td><td>500</td><td class="diff-up">↑ +450</td></tr>
+        </tbody>
+      </table>
+      <div class="alert alert-info">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>This change is <strong>not billed now</strong>. It will be added to your cart. Confirm billing at checkout.</span>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-secondary" id="plan-back-btn" onclick="planStepBack()" style="display:none">← Back</button>
+    <button class="btn btn-secondary" onclick="closeModal('plan-modal')">Cancel</button>
+    <button class="btn btn-primary" id="plan-next-btn" onclick="planStepNext()" disabled>Continue →</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- REDUCE SEATS CONFIRMATION MODAL                -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="modal modal-md" id="reduce-seats-modal">
+  <div class="modal-header">
+    <h3>Reduce Seats — <span id="reduce-seats-app-name">App</span></h3>
+    <button class="close-btn" onclick="closeModal('reduce-seats-modal')">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="alert alert-warning mb-4">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <div>
+        <div class="fw-600">You are reducing your seat count</div>
+        <div class="text-sm" style="margin-top:3px">This change will take effect at the end of the current billing cycle.</div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:16px;justify-content:center;margin-bottom:20px">
+      <div style="text-align:center">
+        <div class="text-xs text-muted mb-1">Current</div>
+        <div style="font-size:28px;font-weight:700" id="reduce-current-count">10</div>
+        <div class="text-xs text-muted">seats</div>
+      </div>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--muted-fg)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      <div style="text-align:center">
+        <div class="text-xs text-muted mb-1">New</div>
+        <div style="font-size:28px;font-weight:700;color:var(--destructive)" id="reduce-new-count">9</div>
+        <div class="text-xs text-muted">seats</div>
+      </div>
+    </div>
+
+    <div style="font-size:13px;background:var(--muted);padding:12px 14px;border-radius:var(--radius);line-height:1.8">
+      <div><span class="fw-600">Assigned users:</span> <span id="reduce-assigned-count">5</span> will retain access</div>
+      <div><span class="fw-600">Available seats:</span> <span id="reduce-available-count">5</span> → <span id="reduce-new-available">4</span></div>
+      <div><span class="fw-600">Effective:</span> End of current billing cycle (May 1, 2026)</div>
+    </div>
+
+    <div id="reduce-seats-error" style="display:none;margin-top:12px">
+      <div class="alert alert-danger" style="margin:0">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+        <span style="font-size:13px">Cannot reduce below assigned users (<span id="reduce-error-count">5</span>). Unassign users first.</span>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-secondary" onclick="closeModal('reduce-seats-modal')">Cancel</button>
+    <button class="btn btn-primary" id="reduce-seats-confirm-btn" onclick="confirmSeatReduction()">Confirm Reduction</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- CART / CHECKOUT PANEL (Flow 7)                 -->
+<!-- ═══════════════════════════════════════════════ -->
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- ADD-ONS MODAL (Flow 8)                         -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="modal modal-md" id="addons-modal">
+  <div class="modal-header">
+    <h3>Add-Ons — <span id="addons-app-name">App</span></h3>
+    <button class="close-btn" onclick="closeModal('addons-modal')">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="alert alert-info mb-4">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>Add-ons are staged to your cart — not billed until checkout.</span>
+    </div>
+
+    <table class="diff-table">
+      <thead><tr><th>Category</th><th>Type</th><th>Unit</th><th>Qty</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="fw-600">Storage</td><td class="text-muted text-sm">One-time</td><td class="text-muted text-sm">100 GB</td>
+          <td><div class="seat-stepper"><button class="stepper-btn" onclick="addonQty(this,-1)">−</button><input class="stepper-val" type="text" value="0" readonly style="width:36px"><button class="stepper-btn" onclick="addonQty(this,1)">+</button></div></td>
+        </tr>
+        <tr>
+          <td class="fw-600">Storage</td><td class="text-muted text-sm">Recurring</td><td class="text-muted text-sm">100 GB/mo</td>
+          <td><div class="seat-stepper"><button class="stepper-btn" onclick="addonQty(this,-1)">−</button><input class="stepper-val" type="text" value="1" readonly style="width:36px"><button class="stepper-btn" onclick="addonQty(this,1)">+</button></div></td>
+        </tr>
+        <tr>
+          <td class="fw-600">PDF Credits</td><td class="text-muted text-sm">One-time</td><td class="text-muted text-sm">1K PDFs</td>
+          <td><div class="seat-stepper"><button class="stepper-btn" onclick="addonQty(this,-1)">−</button><input class="stepper-val" type="text" value="2" readonly style="width:36px"><button class="stepper-btn" onclick="addonQty(this,1)">+</button></div></td>
+        </tr>
+        <tr>
+          <td class="fw-600">PDF Credits</td><td class="text-muted text-sm">Recurring</td><td class="text-muted text-sm">1K PDFs/mo</td>
+          <td><div class="seat-stepper"><button class="stepper-btn" onclick="addonQty(this,-1)">−</button><input class="stepper-val" type="text" value="0" readonly style="width:36px"><button class="stepper-btn" onclick="addonQty(this,1)">+</button></div></td>
+        </tr>
+        <tr>
+          <td class="fw-600">AI Credits</td><td class="text-muted text-sm">One-time</td><td class="text-muted text-sm">Pack</td>
+          <td><div class="seat-stepper"><button class="stepper-btn" onclick="addonQty(this,-1)">−</button><input class="stepper-val" type="text" value="0" readonly style="width:36px"><button class="stepper-btn" onclick="addonQty(this,1)">+</button></div></td>
+        </tr>
+        <tr>
+          <td class="fw-600">Workflow Creds</td><td class="text-muted text-sm">Recurring</td><td class="text-muted text-sm">10K runs/mo</td>
+          <td><div class="seat-stepper"><button class="stepper-btn" onclick="addonQty(this,-1)">−</button><input class="stepper-val" type="text" value="0" readonly style="width:36px"><button class="stepper-btn" onclick="addonQty(this,1)">+</button></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-secondary" onclick="closeModal('addons-modal')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveAddons()">Add to Cart</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- CANCEL SUBSCRIPTION MODAL (Flow 11)            -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="modal modal-md" id="cancel-modal">
+  <div class="modal-header">
+    <h3>Cancel Subscription</h3>
+    <button class="close-btn" onclick="closeModal('cancel-modal')">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="alert alert-danger mb-4">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+      <div>
+        <div class="fw-600">This app will revert to Free or become Inactive</div>
+        <div class="text-sm" style="margin-top:3px">If you already have 3 free apps, this app will become <strong>Inactive</strong>. Data retained for 90 days.</div>
+      </div>
+    </div>
+    <div class="mb-4">
+      <div class="fw-600 mb-2">What you'll lose:</div>
+      <ul style="padding-left:16px;font-size:13px;color:var(--muted-fg);line-height:2">
+        <li>Storage above 500 MB (currently using 8.5 GB)</li>
+        <li>Records above 1K (currently 45K)</li>
+        <li>All recurring add-ons will be cancelled</li>
+      </ul>
+    </div>
+    <div style="font-size:13px;color:var(--muted-fg);background:var(--muted);padding:10px 14px;border-radius:var(--radius)">
+      Takes effect: <strong>End of current billing cycle (May 1, 2026)</strong><br>
+      No refund for the current billing period.
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-primary" onclick="closeModal('cancel-modal')">Keep Plan</button>
+    <button class="btn btn-destructive" onclick="confirmCancel()">Confirm Cancellation</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- COUPONS MODAL (Flow 10)                        -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="modal modal-sm" id="coupons-modal">
+  <div class="modal-header">
+    <h3>Active Coupons — <span id="coupons-app-name">App</span></h3>
+    <button class="close-btn" onclick="closeModal('coupons-modal')">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="alert alert-info mb-4">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+      <span>Coupons are read-only. Contact your org admin or sales to modify.</span>
+    </div>
+    <div class="card card-sm mb-3">
+      <div class="row-between mb-1">
+        <span class="fw-600" style="font-size:13px">ENTERPRISE-TRIAL-90</span>
+        <span class="badge badge-green">Active</span>
+      </div>
+      <div class="text-sm text-muted">Storage limit: +50 GB override</div>
+      <div class="text-xs text-muted mt-1">Expires: Jun 30, 2026</div>
+    </div>
+    <div class="card card-sm">
+      <div class="row-between mb-1">
+        <span class="fw-600" style="font-size:13px">LAUNCH-BONUS-2026</span>
+        <span class="badge badge-muted">Permanent</span>
+      </div>
+      <div class="text-sm text-muted">PDF Credits: +200 bonus</div>
+      <div class="text-xs text-muted mt-1">No expiry</div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-primary" onclick="closeModal('coupons-modal')">Close</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- ASSIGN USER MODAL (Team Member Assignment)    -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="modal modal-md" id="assign-user-modal">
+  <div class="modal-header">
+    <h3>Assign User to <span id="assign-modal-app-name">App</span></h3>
+    <button class="close-btn" onclick="closeModal('assign-user-modal')">×</button>
+  </div>
+  <div class="modal-body">
+    <!-- Tab buttons -->
+    <div style="display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:20px">
+      <button class="tab-btn active" data-assign-tab="from-org" onclick="switchAssignTab('from-org')" style="border-bottom:2px solid var(--primary);margin-bottom:-1px">From Organization</button>
+      <button class="tab-btn" data-assign-tab="invite-new" onclick="switchAssignTab('invite-new')">Invite New User</button>
+    </div>
+
+    <!-- TAB 1: Assign from Organization -->
+    <div class="assign-tab-panel active" id="atab-from-org">
+      <div class="mb-3">
+        <label class="label" for="org-user-search">Search team members</label>
+        <input class="input-field" id="org-user-search" placeholder="Search by name or email..." style="font-size:13px">
+      </div>
+
+      <!-- Organization members list -->
+      <div class="mb-3" style="max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius);">
+        <div style="display:flex;flex-direction:column">
+          <!-- User item: Available -->
+          <button class="org-user-item" onclick="selectOrgUser(this,'alice@org.com','Alice Johnson')">
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--primary);flex-shrink:0">AJ</div>
+            <div style="flex:1;text-align:left">
+              <div style="font-size:13px;font-weight:500">Alice Johnson</div>
+              <div style="font-size:12px;color:var(--muted-fg)">alice@org.com</div>
+            </div>
+            <div style="font-size:11px;color:var(--muted-fg);padding:4px 8px;background:var(--muted);border-radius:4px">Available</div>
+          </button>
+
+          <!-- User item: Assigned (disabled) -->
+          <button class="org-user-item" style="opacity:0.5;cursor:not-allowed" disabled>
+            <div style="width:32px;height:32px;border-radius:50%;background:#fef3c7;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#92400e;flex-shrink:0">BS</div>
+            <div style="flex:1;text-align:left">
+              <div style="font-size:13px;font-weight:500">Bob Smith</div>
+              <div style="font-size:12px;color:var(--muted-fg)">bob@org.com</div>
+            </div>
+            <div style="font-size:11px;color:var(--muted-fg);padding:4px 8px;background:var(--muted);border-radius:4px">Already assigned</div>
+          </button>
+
+          <!-- User item: Available -->
+          <button class="org-user-item" onclick="selectOrgUser(this,'charlie@org.com','Charlie Davis')">
+            <div style="width:32px;height:32px;border-radius:50%;background:#f3e8ff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#7c3aed;flex-shrink:0">CD</div>
+            <div style="flex:1;text-align:left">
+              <div style="font-size:13px;font-weight:500">Charlie Davis</div>
+              <div style="font-size:12px;color:var(--muted-fg)">charlie@org.com</div>
+            </div>
+            <div style="font-size:11px;color:var(--muted-fg);padding:4px 8px;background:var(--muted);border-radius:4px">Available</div>
+          </button>
+
+          <!-- User item: Available -->
+          <button class="org-user-item" onclick="selectOrgUser(this,'diana@org.com','Diana Wilson')">
+            <div style="width:32px;height:32px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#16a34a;flex-shrink:0">DW</div>
+            <div style="flex:1;text-align:left">
+              <div style="font-size:13px;font-weight:500">Diana Wilson</div>
+              <div style="font-size:12px;color:var(--muted-fg)">diana@org.com</div>
+            </div>
+            <div style="font-size:11px;color:var(--muted-fg);padding:4px 8px;background:var(--muted);border-radius:4px">Available</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Selected user summary -->
+      <div id="selected-org-user-summary" style="display:none;padding:12px;background:var(--muted);border-radius:var(--radius);margin-bottom:16px">
+        <div class="text-xs text-muted mb-1">Selected:</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div id="selected-user-avatar" style="width:28px;height:28px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--primary)">AJ</div>
+          <div style="flex:1;font-size:13px;font-weight:500" id="selected-user-name">Alice Johnson</div>
+          <button class="btn btn-ghost btn-xs" onclick="deselectOrgUser()" style="padding:2px 6px;font-size:11px">Change</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Invite New User -->
+    <div class="assign-tab-panel" id="atab-invite-new" style="display:none">
+      <div class="mb-3">
+        <label class="label" for="invite-email">Email address</label>
+        <input class="input-field" id="invite-email" type="email" placeholder="name@example.com" style="font-size:13px">
+        <div class="text-xs text-muted mt-1">They'll receive an invitation to join your organization.</div>
+      </div>
+
+      <div class="mb-3">
+        <label class="label" for="invite-name">Full name <span style="color:var(--muted-fg)">(optional)</span></label>
+        <input class="input-field" id="invite-name" placeholder="First and last name" style="font-size:13px">
+      </div>
+
+      <div class="alert alert-info" style="margin-bottom:16px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>New users will be added to your organization with basic access. You can adjust permissions later.</span>
+      </div>
+    </div>
+
+    <!-- Error message -->
+    <div class="alert alert-danger" id="assign-error" style="display:none;margin-bottom:16px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      <span id="assign-error-text">Error message</span>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-secondary" onclick="closeModal('assign-user-modal')">Cancel</button>
+    <button class="btn btn-primary" id="assign-submit-btn" onclick="submitAssignUser()" disabled>Assign User</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- PAYMENT METHOD MODAL (Flow 12)                 -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="modal modal-sm" id="payment-modal">
+  <div class="modal-header">
+    <h3>Update Payment Method</h3>
+    <button class="close-btn" onclick="closeModal('payment-modal')">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="alert alert-warning mb-4">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg>
+      <span>Saving a new card will auto-retry your pending February invoice.</span>
+    </div>
+    <div class="mb-3">
+      <label class="label">Card Number</label>
+      <input class="input-field" placeholder="1234 5678 9012 3456" type="text">
+    </div>
+    <div class="row gap-2 mb-3">
+      <div style="flex:1">
+        <label class="label">Expiry</label>
+        <input class="input-field" placeholder="MM / YY" type="text">
+      </div>
+      <div style="width:90px">
+        <label class="label">CVV</label>
+        <input class="input-field" placeholder="•••" type="password">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="label">Name on card</label>
+      <input class="input-field" placeholder="Kushal Nareda" type="text">
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-secondary" onclick="closeModal('payment-modal')">Cancel</button>
+    <button class="btn btn-primary" onclick="savePayment()">Save & Retry Payment</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- INVOICE DETAIL MODAL (Flow 12)                 -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="modal modal-md" id="invoice-modal">
+  <div class="modal-header">
+    <div>
+      <h3>Invoice #INV-2026-0401</h3>
+      <div class="text-xs text-muted" style="margin-top:2px">April 1, 2026 · <span class="badge badge-green" style="font-size:10px">Paid</span></div>
+    </div>
+    <button class="close-btn" onclick="closeModal('invoice-modal')">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="card card-sm mb-3">
+      <div class="fw-600 text-sm mb-2" style="color:var(--muted-fg);text-transform:uppercase;letter-spacing:.04em;font-size:11px">Inventory Pro</div>
+      <div class="row-between text-sm mb-1"><span>Plan: Small (10 seats)</span><span class="fw-600">$140.00</span></div>
+      <div class="row-between text-sm"><span>Add-on: Storage 50 GB/mo</span><span class="fw-600">$20.00</span></div>
+    </div>
+    <div class="card card-sm mb-3">
+      <div class="fw-600 text-sm mb-2" style="color:var(--muted-fg);text-transform:uppercase;letter-spacing:.04em;font-size:11px">CRM Portal (One-time)</div>
+      <div class="row-between text-sm"><span>PDF Credits: 500 pack</span><span class="fw-600">$50.00</span></div>
+    </div>
+    <div class="divider"></div>
+    <div class="row-between text-sm mb-2"><span class="text-muted">Subtotal</span><span>$210.00</span></div>
+    <div class="row-between text-sm mb-2"><span class="text-muted">Coupon (ENTERPRISE-TRIAL-90)</span><span style="color:var(--success)">— $0.00</span></div>
+    <div class="row-between text-sm mb-2"><span class="text-muted">Tax (8%)</span><span>$16.80</span></div>
+    <div class="row-between fw-600"><span>Total Charged</span><span style="font-size:16px">$226.80</span></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-secondary" onclick="closeModal('invoice-modal')">Close</button>
+    <button class="btn btn-primary" onclick="showToast('Invoice PDF downloaded.','success');closeModal('invoice-modal')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download PDF
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- ENTERPRISE FORM MODAL (Flow 9)                 -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="modal modal-sm" id="enterprise-modal">
+  <div class="modal-header">
+    <h3>Contact Sales — Enterprise</h3>
+    <button class="close-btn" onclick="closeModal('enterprise-modal')">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="mb-3">
+      <label class="label">Organisation</label>
+      <input class="input-field" value="Pirate King Corp" readonly style="background:var(--muted)">
+    </div>
+    <div class="mb-3">
+      <label class="label">Contact Email</label>
+      <input class="input-field" value="kushal@pirateking.io" type="email">
+    </div>
+    <div class="mb-3">
+      <label class="label">Phone (optional)</label>
+      <input class="input-field" placeholder="+91 98..." type="tel">
+    </div>
+    <div class="row gap-2 mb-3">
+      <div style="flex:1">
+        <label class="label">Expected Users</label>
+        <select class="input-field">
+          <option>100–500</option>
+          <option>500–1000</option>
+          <option>1000+</option>
+        </select>
+      </div>
+      <div style="flex:1">
+        <label class="label">Storage Needs</label>
+        <select class="input-field">
+          <option>100 GB – 1 TB</option>
+          <option>1 TB+</option>
+          <option>Custom</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label class="label">Additional Notes</label>
+      <textarea class="input-field" rows="3" placeholder="Tell us about your use case…" style="resize:vertical"></textarea>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-secondary" onclick="closeModal('enterprise-modal')">Cancel</button>
+    <button class="btn btn-primary" onclick="submitEnterprise()">Submit Request</button>
+  </div>
+</div>
+
+<!-- Toast stack -->
+<div id="toast-stack"></div>
+
+
+<script>
+// ── State ──────────────────────────────────────────────────────
+let selectedPlanId = null;
+let currentPlanModalApp = '';
+let currentPlanStr = 'Free';
+let planStep = 1;
+let seatCount = 5;
+let licenseSeatCount = 10;
+let assignedUserCount = 5;
+let currentDetailApp = { name:'', plan:'Free', icon:'', bg:'', status:'active' };
+let paywallPendingApp = 'New App';
+
+const planDiffs = {
+  free:   { users:'2', tables:'5', records:'1K', storage:'500 MB', wf:'50' },
+  small:  { users:'10', tables:'20', records:'50K', storage:'5 GB', wf:'500' },
+  medium: { users:'25', tables:'50', records:'200K', storage:'25 GB', wf:'2,000' },
+  large:  { users:'100', tables:'200', records:'1M', storage:'100 GB', wf:'10,000' },
+};
+
+// ── Sidebar ───────────────────────────────────────────────────
+function toggleSecondaryNav() {
+  const secondary = document.getElementById('secondary-sidebar');
+  secondary.classList.toggle('open');
+  if (secondary.classList.contains('open')) {
+    showSettingsSection('users');
+  }
+  return false;
+}
+
+function openProfilePanel() {
+  const secondary = document.getElementById('secondary-sidebar');
+  secondary.classList.add('open');
+  showSettingsSection('profile');
+  return false;
+}
+
+function showSettingsSection(section) {
+  // Hide all sections first
+  document.querySelectorAll('.section-view').forEach(el => el.style.display = 'none');
+
+  // Update active state in secondary nav
+  document.querySelectorAll('.secondary-nav-item').forEach(el => el.classList.remove('active'));
+
+  // Find and activate the clicked item
+  const items = document.querySelectorAll('.secondary-nav-item');
+  items.forEach(el => {
+    if (el.getAttribute('onclick') === "showSettingsSection('" + section + "')") {
+      el.classList.add('active');
+    }
+  });
+
+  // Update breadcrumb
+  const labels = {
+    overview: 'Settings Overview',
+    billing: 'Billing & Subscription',
+    users: 'User Management',
+    profile: 'Profile Settings'
+  };
+  document.getElementById('topbar-section').textContent = labels[section] || section;
+
+  // Show corresponding section
+  if (section === 'billing') {
+    document.getElementById('section-apps').style.display = 'block';
+  } else if (section === 'overview') {
+    document.getElementById('section-overview').style.display = 'block';
+  } else if (section === 'users') {
+    document.getElementById('section-users').style.display = 'block';
+  } else if (section === 'profile') {
+    document.getElementById('section-profile').style.display = 'block';
+  }
+  return false;
+}
+
+// ── Nav ───────────────────────────────────────────────────────
+function showSection(name) {
+  // Only show billing-related sections (when in Billing & Subscription)
+  const billingSections = ['apps', 'app-detail', 'licenses', 'paywall', 'cart', 'usage', 'invoices'];
+
+  if (!billingSections.includes(name)) return false;
+
+  // Hide all sections
+  document.querySelectorAll('.section-view').forEach(el => el.style.display = 'none');
+  document.getElementById('section-' + name).style.display = 'block';
+
+  const labels = {
+    apps: 'App Licensing',
+    'app-detail': currentDetailApp.name || 'App Detail',
+    licenses: 'Manage Licenses',
+    paywall: 'Upgrade Plan',
+    cart: 'Review & Checkout',
+    usage: 'Usage Dashboard',
+    invoices: 'Invoices'
+  };
+  document.getElementById('topbar-section').textContent = labels[name] || name;
+  closeAll();
+  return false;
+}
+
+// ── App Detail Page (Tabbed) ─────────────────────────────────
+function switchDetailTab(tabName) {
+  // Update tab buttons
+  document.querySelectorAll('[data-detail-tab]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.detailTab === tabName);
+  });
+  // Update panels
+  document.querySelectorAll('.detail-tab-panel').forEach(panel => {
+    panel.classList.remove('active');
+    panel.style.display = 'none';
+  });
+  const panel = document.getElementById('dtab-' + tabName);
+  if (panel) { panel.style.display = 'block'; panel.classList.add('active'); }
+}
+
+function openAppDetail(name, plan, bg, icon, status) {
+  currentDetailApp = { name, plan, bg, icon, status };
+  document.getElementById('detail-appname').textContent = name;
+  document.getElementById('detail-icon').style.background = bg;
+  document.getElementById('detail-icon').textContent = icon;
+  document.getElementById('detail-plan-name').textContent = plan;
+  document.getElementById('detail-sub-plan').textContent = plan;
+
+  // Monthly cost
+  const costMap = { 'Free': '$0', 'Small': '$100', 'Medium': '$250', 'Large': '$500' };
+  document.getElementById('detail-monthly-cost').textContent = costMap[plan] || '$0';
+
+  // Plan badge
+  const planBadge = document.getElementById('detail-plan-badge');
+  planBadge.textContent = plan;
+  planBadge.className = 'badge ' + (plan === 'Free' ? 'badge-muted' : 'badge-primary');
+
+  // Status
+  const statusBadge = document.getElementById('detail-status-badge');
+  if (status === 'cancelling') {
+    statusBadge.innerHTML = '<span class="dot dot-amber"></span><span>Cancels May 1</span>';
+    document.getElementById('detail-cancel-section').style.display = 'none';
+    document.getElementById('detail-undo-section').style.display = 'block';
+  } else {
+    statusBadge.innerHTML = '<span class="dot dot-green"></span><span>Active</span>';
+    document.getElementById('detail-cancel-section').style.display = 'block';
+    document.getElementById('detail-undo-section').style.display = 'none';
+  }
+
+  // Reset cancel form
+  document.getElementById('cancel-step-1').style.display = 'block';
+  document.getElementById('cancel-step-2').style.display = 'none';
+
+  // Reset to Overview tab
+  switchDetailTab('overview');
+  showSection('app-detail');
+}
+
+// Cancel flow (step-by-step within Subscription tab)
+function showCancelStep2() {
+  document.getElementById('cancel-step-1').style.display = 'none';
+  document.getElementById('cancel-step-2').style.display = 'block';
+}
+function hideCancelStep2() {
+  document.getElementById('cancel-step-1').style.display = 'block';
+  document.getElementById('cancel-step-2').style.display = 'none';
+}
+function confirmDetailCancel() {
+  document.getElementById('detail-cancel-section').style.display = 'none';
+  document.getElementById('detail-undo-section').style.display = 'block';
+  document.getElementById('detail-status-badge').innerHTML = '<span class="dot dot-amber"></span><span>Cancels May 1</span>';
+  showToast('Cancellation scheduled for May 1, 2026.', 'warning');
+}
+function undoDetailCancellation() {
+  document.getElementById('detail-undo-section').style.display = 'none';
+  document.getElementById('detail-cancel-section').style.display = 'block';
+  document.getElementById('cancel-step-1').style.display = 'block';
+  document.getElementById('cancel-step-2').style.display = 'none';
+  document.getElementById('detail-status-badge').innerHTML = '<span class="dot dot-green"></span><span>Active</span>';
+  showToast('Cancellation undone. Subscription remains active.', 'success');
+}
+
+// Coupon in detail tab
+function applyDetailCoupon() {
+  const code = document.getElementById('detail-coupon-input').value.trim().toUpperCase();
+  const result = document.getElementById('detail-coupon-result');
+  if (code === 'LAUNCH50' || code === 'PROMO2026' || code === 'DISCOUNT') {
+    result.style.display = 'block';
+    result.innerHTML = '<div class="alert alert-success" style="margin:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Coupon applied: Storage limit +50 GB. Expires Jun 30, 2026.</div>';
+    document.getElementById('detail-coupon-input').value = '';
+    showToast('Coupon applied successfully.', 'success');
+  } else if (code === '') {
+    showToast('Please enter a coupon code.', 'info');
+  } else {
+    result.style.display = 'block';
+    result.innerHTML = '<div class="alert alert-danger" style="margin:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Invalid or expired coupon code. Try <code>LAUNCH50</code>.</div>';
+  }
+}
+
+function openPlanModalFromDetail() {
+  openPlanModal(currentDetailApp.name, currentDetailApp.plan);
+}
+function openAddonsFromDetail() {
+  openAddons(currentDetailApp.name);
+}
+function openCouponsFromDetail() {
+  switchDetailTab('coupons');
+}
+
+// ── Overlay helpers ────────────────────────────────────────────
+function openOverlay() { document.getElementById('overlay').classList.add('open'); }
+function closeOverlay() { document.getElementById('overlay').classList.remove('open'); }
+function openModal(id) { openOverlay(); document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); closeOverlay(); }
+function openPanel(id) { openOverlay(); document.getElementById(id).classList.add('open'); }
+function closePanel(id) { document.getElementById(id).classList.remove('open'); closeOverlay(); }
+function closeAll() {
+  document.querySelectorAll('.modal').forEach(el => el.classList.remove('open'));
+  closeOverlay();
+}
+
+// ── Paywall ────────────────────────────────────────────────────
+function openPaywall(appName) {
+  paywallPendingApp = appName || 'New App';
+  document.getElementById('paywall-app-name').textContent = '"' + paywallPendingApp + '"';
+  showSection('paywall');
+}
+
+// ── Plan Modal ─────────────────────────────────────────────────
+function openPlanModal(appName, currentPlan) {
+  currentPlanModalApp = appName;
+  currentPlanStr = currentPlan;
+  document.getElementById('plan-modal-app').textContent = appName;
+  document.getElementById('current-plan-label').textContent = currentPlan;
+  selectedPlanId = null;
+  planStep = 1;
+  document.getElementById('plan-step-1').style.display = 'block';
+  document.getElementById('plan-step-2').style.display = 'none';
+  document.getElementById('plan-back-btn').style.display = 'none';
+  document.getElementById('plan-next-btn').textContent = 'Continue →';
+  document.getElementById('plan-next-btn').disabled = true;
+  document.getElementById('downgrade-warning').style.display = 'none';
+
+  // Reset table column highlights
+  document.querySelectorAll('[data-plan-btn]').forEach(btn => {
+    const header = btn.closest('th');
+    const planId = btn.dataset.planBtn;
+    if (header) {
+      if (planId === 'small') {
+        header.style.background = 'color-mix(in srgb, var(--primary) 8%, transparent)';
+      } else {
+        header.style.background = '';
+      }
+      header.style.borderLeft = '';
+    }
+  });
+
+  seatCount = 5;
+  document.getElementById('seat-count').value = seatCount;
+  openModal('plan-modal');
+}
+function selectPlan(id, btn) {
+  selectedPlanId = id;
+  document.getElementById('plan-next-btn').disabled = false;
+
+  // Highlight selected plan column
+  document.querySelectorAll('[data-plan-btn]').forEach(b => {
+    const header = b.closest('th');
+    if (header) {
+      const isSelected = b.dataset.planBtn === id;
+      if (isSelected) {
+        header.style.background = 'color-mix(in srgb, var(--primary) 12%, transparent)';
+        header.style.borderLeft = '2px solid var(--primary)';
+      } else {
+        header.style.background = id === 'small' ? 'color-mix(in srgb, var(--primary) 8%, transparent)' : '';
+        header.style.borderLeft = '';
+      }
+    }
+  });
+
+  const planOrder = ['free','small','medium','large'];
+  const currentIdx = planOrder.indexOf(currentPlanStr.toLowerCase());
+  const newIdx = planOrder.indexOf(id);
+  document.getElementById('downgrade-warning').style.display =
+    (newIdx < currentIdx && newIdx >= 0 && currentIdx >= 0) ? 'flex' : 'none';
+}
+function planStepNext() {
+  if (planStep === 1 && selectedPlanId) {
+    if (selectedPlanId === 'free') { stageToCart('Free plan revert'); return; }
+    planStep = 2;
+    document.getElementById('plan-step-1').style.display = 'none';
+    document.getElementById('plan-step-2').style.display = 'block';
+    document.getElementById('plan-back-btn').style.display = 'inline-flex';
+    document.getElementById('plan-next-btn').textContent = 'Add to Cart';
+    document.getElementById('selected-plan-badge').textContent =
+      selectedPlanId.charAt(0).toUpperCase() + selectedPlanId.slice(1);
+    renderDiff();
+  } else if (planStep === 2) {
+    stageToCart('Plan → ' + selectedPlanId.charAt(0).toUpperCase() + selectedPlanId.slice(1));
+  }
+}
+function planStepBack() {
+  planStep = 1;
+  document.getElementById('plan-step-1').style.display = 'block';
+  document.getElementById('plan-step-2').style.display = 'none';
+  document.getElementById('plan-back-btn').style.display = 'none';
+  document.getElementById('plan-next-btn').textContent = 'Continue →';
+}
+function renderDiff() {
+  const c = planDiffs[currentPlanStr.toLowerCase()] || planDiffs.free;
+  const n = planDiffs[selectedPlanId] || planDiffs.small;
+  const rows = [
+    ['Users', c.users, n.users],
+    ['Tables', c.tables, n.tables],
+    ['Records', c.records, n.records],
+    ['Storage', c.storage, n.storage],
+    ['Workflows', c.wf, n.wf],
+  ];
+  document.getElementById('diff-tbody').innerHTML = rows.map(([dim, cv, nv]) => {
+    const cls = nv > cv ? 'diff-up' : 'diff-ok';
+    return `<tr><td>${dim}</td><td>${cv}</td><td>${nv}</td><td class="${cls}">↑ New</td></tr>`;
+  }).join('');
+}
+function stageToCart(desc) {
+  closeModal('plan-modal');
+  incrementCartBadge();
+  showToast(desc + ' added to cart.', 'success');
+}
+function changeSeat(delta) {
+  seatCount = Math.max(1, seatCount + delta);
+  document.getElementById('seat-count').value = seatCount;
+}
+
+// ── Licenses (full page) ──────────────────────────────────────
+let pendingReduceCount = null;
+
+function changeLicenseSeat(delta) {
+  const newVal = licenseSeatCount + delta;
+  if (newVal < 1) return;
+  if (delta < 0) {
+    if (newVal < assignedUserCount) {
+      document.getElementById('seat-reduce-error').style.display = 'flex';
+      document.getElementById('assigned-count-msg').textContent = assignedUserCount;
+      document.getElementById('save-seats-btn').disabled = true;
+      return;
+    }
+    pendingReduceCount = newVal;
+    document.getElementById('reduce-seats-app-name').textContent = currentDetailApp?.name || 'App';
+    document.getElementById('reduce-current-count').textContent = licenseSeatCount;
+    document.getElementById('reduce-new-count').textContent = newVal;
+    document.getElementById('reduce-assigned-count').textContent = assignedUserCount;
+    document.getElementById('reduce-available-count').textContent = licenseSeatCount - assignedUserCount;
+    document.getElementById('reduce-new-available').textContent = newVal - assignedUserCount;
+    document.getElementById('reduce-error-count').textContent = assignedUserCount;
+    if (newVal < assignedUserCount) {
+      document.getElementById('reduce-seats-error').style.display = 'block';
+      document.getElementById('reduce-seats-confirm-btn').disabled = true;
+    } else {
+      document.getElementById('reduce-seats-error').style.display = 'none';
+      document.getElementById('reduce-seats-confirm-btn').disabled = false;
+    }
+    openModal('reduce-seats-modal');
+    return;
+  }
+  document.getElementById('seat-reduce-error').style.display = 'none';
+  licenseSeatCount = newVal;
+  document.getElementById('license-seat-count').value = licenseSeatCount;
+  document.getElementById('save-seats-btn').disabled = (licenseSeatCount === 10);
+}
+
+function confirmSeatReduction() {
+  if (pendingReduceCount === null || pendingReduceCount < 1) return;
+  licenseSeatCount = pendingReduceCount;
+  pendingReduceCount = null;
+  document.getElementById('license-seat-count').value = licenseSeatCount;
+  document.getElementById('seat-purchased').textContent = licenseSeatCount;
+  document.getElementById('seat-available').textContent = licenseSeatCount - assignedUserCount;
+  document.getElementById('save-seats-btn').disabled = (licenseSeatCount === 10);
+  document.getElementById('seat-reduce-error').style.display = 'none';
+  incrementCartBadge();
+  closeModal('reduce-seats-modal');
+  showToast('Seat reduction staged — billed at next checkout.', 'success');
+}
+
+function assignNewUser() {
+  const available = licenseSeatCount - assignedUserCount;
+  if (available <= 0) {
+    showToast('No available seats. Purchase more seats to assign new users.', 'error');
+    return;
+  }
+  // Get current app name for modal
+  const appName = currentDetailApp?.name || 'App';
+  document.getElementById('assign-modal-app-name').textContent = appName;
+
+  // Reset modal state
+  resetAssignModal();
+  openModal('assign-user-modal');
+}
+
+function resetAssignModal() {
+  // Reset both tabs
+  document.getElementById('org-user-search').value = '';
+  document.getElementById('invite-email').value = '';
+  document.getElementById('invite-name').value = '';
+  document.getElementById('assign-error').style.display = 'none';
+  document.getElementById('selected-org-user-summary').style.display = 'none';
+  document.getElementById('assign-submit-btn').disabled = true;
+
+  // Reset tab to "From Organization"
+  switchAssignTab('from-org');
+
+  // Deselect any user
+  document.querySelectorAll('.org-user-item').forEach(btn => btn.classList.remove('selected'));
+}
+
+function switchAssignTab(tabName) {
+  // Update tab buttons
+  document.querySelectorAll('[data-assign-tab]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.assignTab === tabName);
+  });
+
+  // Update panels
+  document.querySelectorAll('.assign-tab-panel').forEach(panel => {
+    panel.classList.remove('active');
+    panel.style.display = 'none';
+  });
+
+  const panel = document.getElementById('atab-' + tabName);
+  if (panel) {
+    panel.style.display = 'block';
+    panel.classList.add('active');
+  }
+
+  // Reset form and submit button
+  document.getElementById('assign-error').style.display = 'none';
+  document.getElementById('assign-submit-btn').disabled = true;
+}
+
+let selectedOrgUser = { email: null, name: null };
+
+function selectOrgUser(btn, email, name) {
+  // Deselect previous
+  document.querySelectorAll('.org-user-item').forEach(b => b.classList.remove('selected'));
+
+  // Select new
+  btn.classList.add('selected');
+  selectedOrgUser = { email, name };
+
+  // Show summary
+  document.getElementById('selected-user-avatar').textContent = name.split(' ').map(n => n[0]).join('');
+  document.getElementById('selected-user-name').textContent = name;
+  document.getElementById('selected-org-user-summary').style.display = 'block';
+
+  // Enable submit
+  document.getElementById('assign-submit-btn').disabled = false;
+}
+
+function deselectOrgUser() {
+  document.querySelectorAll('.org-user-item').forEach(b => b.classList.remove('selected'));
+  selectedOrgUser = { email: null, name: null };
+  document.getElementById('selected-org-user-summary').style.display = 'none';
+  document.getElementById('assign-submit-btn').disabled = true;
+}
+
+function submitAssignUser() {
+  const activeTab = document.querySelector('[data-assign-tab].active');
+  const tabName = activeTab.dataset.assignTab;
+
+  if (tabName === 'from-org') {
+    submitAssignFromOrg();
+  } else if (tabName === 'invite-new') {
+    submitInviteNewUser();
+  }
+}
+
+function submitAssignFromOrg() {
+  if (!selectedOrgUser.email) {
+    showError('Please select a user to assign.');
+    return;
+  }
+
+  // Show loading
+  const btn = document.getElementById('assign-submit-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Assigning...';
+
+  setTimeout(() => {
+    // Add user to assigned list
+    const appName = currentDetailApp?.name || 'App';
+    closeModal('assign-user-modal');
+    showToast(selectedOrgUser.name + ' assigned to ' + appName + '.', 'success');
+
+    // Update counts
+    assignedUserCount += 1;
+    document.getElementById('seat-assigned').textContent = assignedUserCount;
+    document.getElementById('seat-available').textContent = licenseSeatCount - assignedUserCount;
+
+    // Add row to table (demo)
+    const initials = selectedOrgUser.name.split(' ').map(n => n[0]).join('');
+    const colors = ['var(--primary-light)', '#fef3c7', '#f3e8ff', '#dcfce7', '#e0f2fe'];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+
+    const tbody = document.getElementById('license-user-tbody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><div class="row gap-2"><div style="width:26px;height:26px;border-radius:50%;background:${color};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">${initials}</div><span class="fw-600">${selectedOrgUser.name}</span></div></td>
+      <td class="text-muted">${selectedOrgUser.email}</td>
+      <td class="text-muted text-sm">Today</td>
+      <td style="text-align:right"><button class="btn btn-ghost btn-xs" style="color:var(--destructive)" onclick="removeUserRow(this,'${selectedOrgUser.name}')">Remove</button></td>
+    `;
+    tbody.appendChild(tr);
+
+    // Reset button
+    btn.disabled = false;
+    btn.textContent = 'Assign User';
+  }, 1500);
+}
+
+function submitInviteNewUser() {
+  const email = document.getElementById('invite-email').value.trim();
+  const name = document.getElementById('invite-name').value.trim();
+
+  document.getElementById('assign-error').style.display = 'none';
+
+  // Validation
+  if (!email) {
+    showError('Email address is required.');
+    return;
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    showError('Please enter a valid email address.');
+    return;
+  }
+
+  // Show loading
+  const btn = document.getElementById('assign-submit-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Sending invitation...';
+
+  setTimeout(() => {
+    const appName = currentDetailApp?.name || 'App';
+    closeModal('assign-user-modal');
+    showToast('Invitation sent to ' + email + '. They\'ll be added to ' + appName + ' once they accept.', 'success');
+
+    // Reset button
+    btn.disabled = false;
+    btn.textContent = 'Assign User';
+  }, 1500);
+}
+
+function showError(msg) {
+  const errorDiv = document.getElementById('assign-error');
+  document.getElementById('assign-error-text').textContent = msg;
+  errorDiv.style.display = 'flex';
+}
+
+function searchAssignedUsers() {
+  const searchTerm = document.getElementById('assigned-users-search').value.toLowerCase().trim();
+  const tbody = document.getElementById('license-user-tbody');
+  const rows = tbody.querySelectorAll('tr');
+
+  rows.forEach(row => {
+    const nameCell = row.querySelector('td:nth-child(1)').textContent.toLowerCase();
+    const emailCell = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+
+    if (searchTerm === '' || nameCell.includes(searchTerm) || emailCell.includes(searchTerm)) {
+      row.style.display = '';
+    } else {
+      row.style.display = 'none';
+    }
+  });
+}
+
+function searchUsageTable() {
+  const searchTerm = document.getElementById('usage-search').value.toLowerCase().trim();
+  const table = document.querySelector('#dtab-usage table');
+  if (!table) return;
+
+  const rows = table.querySelectorAll('tbody tr');
+
+  rows.forEach(row => {
+    const dimensionCell = row.querySelector('td:nth-child(1)').textContent.toLowerCase();
+
+    if (searchTerm === '' || dimensionCell.includes(searchTerm)) {
+      row.style.display = '';
+    } else {
+      row.style.display = 'none';
+    }
+  });
+}
+
+function removeUserRow(btn, name) {
+  if (confirm('Remove ' + name + ' from this app? They will lose access immediately.')) {
+    btn.closest('tr').remove();
+    assignedUserCount = Math.max(0, assignedUserCount - 1);
+    document.getElementById('seat-assigned').textContent = assignedUserCount;
+    document.getElementById('seat-available').textContent = licenseSeatCount - assignedUserCount;
+    showToast(name + ' removed. 1 license freed.', 'success');
+  }
+}
+function saveLicenses() {
+  document.getElementById('save-seats-btn').disabled = true;
+  document.getElementById('seat-purchased').textContent = licenseSeatCount;
+  document.getElementById('seat-available').textContent = licenseSeatCount - assignedUserCount;
+  incrementCartBadge();
+  showToast('Seat change staged to cart — billed at checkout.', 'success');
+}
+
+// ── Cart ──────────────────────────────────────────────────────
+function openCart() { showSection('cart'); }
+function removeCartItem(btn) {
+  btn.closest('.cart-item').remove();
+  decrementCartBadge();
+  const items = document.querySelectorAll('#cart-items-list .cart-item');
+  if (items.length === 0) {
+    document.getElementById('cart-items-list').style.display = 'none';
+    document.getElementById('cart-empty-state').style.display = 'block';
+  }
+  showToast('Item removed from cart.', 'info');
+}
+function applyCoupon() {
+  const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+  const result = document.getElementById('coupon-result');
+  if (code === 'LAUNCH50' || code === 'PROMO2026' || code === 'DISCOUNT') {
+    result.style.display = 'block';
+    result.innerHTML = '<div class="alert alert-success" style="margin:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Coupon applied: Storage limit +50 GB. Expires Jun 30, 2026.</div>';
+    document.getElementById('coupon-discount').textContent = 'Applied ✓';
+    showToast('Coupon applied successfully.', 'success');
+  } else {
+    result.style.display = 'block';
+    result.innerHTML = '<div class="alert alert-danger" style="margin:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Invalid or expired coupon code. Try <code>LAUNCH50</code>.</div>';
+  }
+}
+function confirmPayment() {
+  const btn = document.getElementById('pay-btn');
+  btn.classList.add('btn-loading');
+  btn.textContent = '⏳ Processing…';
+  btn.disabled = true;
+  setTimeout(() => {
+    showSection('apps');
+    btn.textContent = 'Confirm & Pay';
+    btn.disabled = false;
+    btn.classList.remove('btn-loading');
+    document.getElementById('cart-badge').textContent = '0';
+    document.getElementById('cart-badge').style.display = 'none';
+    showToast('Payment successful! All changes activated.', 'success');
+    document.querySelector('.pending-banner').style.display = 'none';
+  }, 2000);
+}
+
+// ── Add-Ons ───────────────────────────────────────────────────
+function openAddons(appName) {
+  document.getElementById('addons-app-name').textContent = appName;
+  openModal('addons-modal');
+}
+function addonQty(btn, delta) {
+  const input = btn.parentElement.querySelector('.stepper-val');
+  input.value = Math.max(0, parseInt(input.value) + delta);
+}
+function saveAddons() {
+  closeModal('addons-modal');
+  incrementCartBadge();
+  showToast('Add-ons staged to cart.', 'success');
+}
+
+// ── Cancel ────────────────────────────────────────────────────
+function openCancelModal(appName) {
+  openModal('cancel-modal');
+}
+function confirmCancel() {
+  closeModal('cancel-modal');
+  showToast('Cancellation scheduled for May 1, 2026. App will revert to Free or Inactive.', 'warning');
+}
+
+// ── Coupons ───────────────────────────────────────────────────
+function openCouponsModal(appName) {
+  document.getElementById('coupons-app-name').textContent = appName;
+  openModal('coupons-modal');
+}
+
+// ── Payment ───────────────────────────────────────────────────
+function openPaymentModal() { openModal('payment-modal'); }
+function savePayment() {
+  closeModal('payment-modal');
+  showToast('Payment method updated. Retrying February invoice…', 'info');
+  setTimeout(() => showToast('February invoice paid successfully!', 'success'), 2500);
+}
+
+// ── Invoice ───────────────────────────────────────────────────
+function openInvoiceDetail() { openModal('invoice-modal'); }
+
+// ── Enterprise ────────────────────────────────────────────────
+function openEnterpriseForm() {
+  closeModal('plan-modal');
+  openModal('enterprise-modal');
+}
+function submitEnterprise() {
+  closeModal('enterprise-modal');
+  showToast('Request submitted! Sales will contact you within 1 business day.', 'success');
+}
+
+
+// ── Cart Badge ────────────────────────────────────────────────
+function incrementCartBadge() {
+  const badge = document.getElementById('cart-badge');
+  badge.style.display = 'flex';
+  badge.textContent = parseInt(badge.textContent || '0') + 1;
+}
+function decrementCartBadge() {
+  const badge = document.getElementById('cart-badge');
+  const val = Math.max(0, parseInt(badge.textContent || '0') - 1);
+  badge.textContent = val;
+  if (val === 0) badge.style.display = 'none';
+}
+
+// ── Toast ─────────────────────────────────────────────────────
+function showToast(msg, type = 'info') {
+  const stack = document.getElementById('toast-stack');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  const icons = {
+    success: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
+    error:   '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+    warning: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>',
+    info:    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+  };
+  el.innerHTML = (icons[type] || '') + '<span>' + msg + '</span>';
+  stack.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 300); }, 4000);
+}
+
+// ── Close on ESC ──────────────────────────────────────────────
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+</script>
+</body>
+</html>
